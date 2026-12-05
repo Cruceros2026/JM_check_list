@@ -1,0 +1,1227 @@
+<!-- VERSIÓN 8 -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Chequeo de Visas King George v8</title>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css">
+<script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
+<style>
+:root{--navy:#132743;--teal:#1a7a8a;--teal-d:#155f6d;--bg:#f2f5f8;--card:#fff;--line:#e1e6ec;--muted:#6b7684;
+--ok:#1f8a4c;--ok-bg:#e6f6ec;--warn:#b26a00;--warn-bg:#fff4df;--fail:#c0392b;--fail-bg:#fdecea;--pend:#6a4fb3;--pend-bg:#efeafb}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:#1a1f27;font-size:15px}
+button{font-family:inherit}
+/* ---------- LOGIN ---------- */
+#login-screen{min-height:100vh;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(175deg,#0f2d4e 0%,#0d3d5e 50%,#0a3d4a 100%)}
+.login-waves{position:absolute;left:0;right:0;bottom:0;width:100%;height:55%;z-index:0;pointer-events:none;line-height:0}
+.login-waves svg{width:100%;height:100%;display:block}
+.login-card{position:relative;z-index:1;background:rgba(255,255,255,0.97);border:none;border-radius:20px;padding:36px 30px 32px;width:100%;max-width:400px;text-align:center;box-shadow:0 16px 48px rgba(0,0,0,0.35)}
+.login-logo-txt{font-weight:800;letter-spacing:3px;color:#0f2d4e;font-size:20px;margin-bottom:22px}
+.login-title-row{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:6px}
+.login-title{font-size:22px;font-weight:700;color:#132743;margin:0}
+.login-version-badge{background:#4ec9e1;color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:0.02em}
+.login-sub{font-size:11.5px;letter-spacing:0.06em;color:#8b93a1;font-weight:700;text-transform:uppercase;margin-bottom:22px}
+.login-info-box{background:#eaf3ff;border:1px solid #cfe4fb;color:#1a5fa8;font-size:12.5px;border-radius:10px;padding:12px 14px;margin-bottom:20px;text-align:left;line-height:1.5}
+.login-input{width:100%;padding:12px 14px;border:1px solid #e3e5ea;border-radius:10px;background:#fafbfc;color:#1a1917;font-size:15px;margin-bottom:12px}
+.login-input::placeholder{color:#a9afb9}
+.login-input-id{background:#f4fafc;border:1px solid #c8dfe8;text-transform:uppercase;letter-spacing:2px;font-weight:700;text-align:center;color:#1a2a3a}
+.login-input-id::placeholder{text-transform:none;letter-spacing:normal;font-weight:400;color:#a9afb9}
+.login-btn{width:100%;padding:13px;background:#1a7a8a;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer}
+.login-btn:hover{background:#155f6d}
+/* ---------- APP ---------- */
+#app{display:none;max-width:980px;margin:0 auto;padding:0 0 110px}
+header{background:linear-gradient(135deg,#0f2d4e,#0d3d5e);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:20}
+.hdr-row{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.hdr-title{font-weight:700;font-size:17px}
+.hdr-sub{font-size:12.5px;opacity:.85;margin-top:2px}
+.hdr-btn{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer}
+.wrap{padding:12px 12px 0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.panel h3{margin:0 0 10px;font-size:15px;color:var(--navy)}
+.muted{color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;cursor:pointer}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:11.5px;color:var(--muted)}
+.stat.sel{outline:2px solid var(--teal)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--teal);color:#fff;border:none;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--teal-d)}
+.btn.sec{background:#fff;color:var(--teal);border:1px solid var(--teal)}
+.btn.sm{padding:7px 10px;font-size:13px}
+.btn.danger{background:var(--fail)}
+input[type=text],input[type=date],input[type=number],select,textarea{padding:9px 10px;border:1px solid #d6dce3;border-radius:9px;font-size:14px;background:#fff;width:100%}
+label.f{display:block;font-size:12px;color:var(--muted);margin:8px 0 3px;font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.search{flex:1;min-width:160px}
+.pax{background:#fff;border:1px solid var(--line);border-left:5px solid #c9d1da;border-radius:12px;padding:11px 12px;margin-bottom:8px}
+.pax.ok{border-left-color:var(--ok)}.pax.warn{border-left-color:var(--warn)}.pax.fail{border-left-color:var(--fail)}.pax.pend{border-left-color:var(--pend)}
+.pax.removed{opacity:.55}
+.pax-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.pax-name{font-weight:700}
+.pax-meta{font-size:12.5px;color:var(--muted);margin-top:2px}
+.badge{display:inline-block;font-size:11.5px;font-weight:700;border-radius:20px;padding:3px 9px;white-space:nowrap}
+.b-ok{background:var(--ok-bg);color:var(--ok)}.b-warn{background:var(--warn-bg);color:var(--warn)}.b-fail{background:var(--fail-bg);color:var(--fail)}.b-pend{background:var(--pend-bg);color:var(--pend)}.b-free{background:#eef2f6;color:#56606c}
+.msgs{margin:8px 0 0;padding:0;list-style:none;font-size:13px}
+.msgs li{padding:2px 0}
+.pax-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:30;background:var(--teal);color:#fff;border:none;border-radius:40px;padding:16px 26px;font-size:17px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer;white-space:nowrap}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(10,20,35,.55);z-index:50;align-items:flex-start;justify-content:center;overflow:auto;padding:16px 10px}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:560px;padding:16px;margin:auto 0}
+.modal h2{margin:0 0 4px;font-size:18px;color:var(--navy)}
+.verdict{border-radius:14px;padding:14px;margin:12px 0;font-size:14px}
+.verdict .big{font-size:20px;font-weight:800;margin-bottom:6px}
+.v-ok{background:var(--ok-bg);color:#145c33}.v-warn{background:var(--warn-bg);color:#7a4900}.v-fail{background:var(--fail-bg);color:#8e2117}.v-pend{background:var(--pend-bg);color:#45307f}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.thumbs img{width:150px;max-height:110px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer}
+.scanbox{border:2px dashed #b9cbd8;border-radius:12px;padding:12px;text-align:center;background:#f7fafc}
+.progress{font-size:13px;color:var(--teal);margin-top:8px;min-height:18px}
+.alert{background:var(--warn-bg);border:1px solid #f1d39a;color:#6e4400;border-radius:10px;padding:10px 12px;font-size:13px;margin:8px 0}
+.info{background:#eaf3ff;border:1px solid #cfe4fb;color:#1a5fa8;border-radius:10px;padding:10px 12px;font-size:13px;margin:8px 0}
+.sep{border:none;border-top:1px solid var(--line);margin:12px 0}
+.hidden{display:none!important}
+.crop-wrap{height:58vh;background:#111;border-radius:12px;overflow:hidden;margin-top:10px}
+.crop-wrap img{display:block;max-width:100%}
+.crop-tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.crop-tools .btn{min-width:44px}
+.cropper-view-box{outline:2px solid #4ec9e1}
+.cropper-line,.cropper-point{background-color:#4ec9e1}
+.cropper-point{width:14px!important;height:14px!important;opacity:1}
+#m-zoom{z-index:70}
+#m-zoom .modal{max-width:900px}
+.need{border-radius:12px;padding:12px 14px;margin:10px 0;font-size:13.5px;line-height:1.45;border:1px solid}
+.need h4{margin:0 0 6px;font-size:15px}
+.need ul{margin:6px 0 0;padding-left:18px}
+.need-free{background:var(--ok-bg);border-color:#bfe5cc;color:#145c33}
+.need-req{background:#fff7e8;border-color:#f1d39a;color:#5e3b00}
+.need-unk{background:#f3f4f6;border-color:#d8dce2;color:#374151}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all}
+@media(max-width:600px){.stats{grid-template-columns:repeat(3,1fr)}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div id="login-screen">
+  <div class="login-waves">
+    <svg viewBox="0 0 1440 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+      <path d="M0,280 L60,266 C120,253,240,226,360,222 C480,218,600,238,720,250 C840,262,960,266,1080,256 C1200,246,1320,222,1380,210 L1440,198 L1440,400 L1380,400 C1320,400,1200,400,1080,400 C960,400,840,400,720,400 C600,400,480,400,360,400 C240,400,120,400,60,400 L0,400 Z" fill="#0a3d5c" opacity="1"/>
+      <path d="M0,310 L60,300 C120,290,240,270,360,268 C480,266,600,282,720,292 C840,302,960,306,1080,298 C1200,290,1320,270,1380,260 L1440,250 L1440,400 L1380,400 C1320,400,1200,400,1080,400 C960,400,840,400,720,400 C600,400,480,400,360,400 C240,400,120,400,60,400 L0,400 Z" fill="#0e6674" opacity="0.85"/>
+      <path d="M0,340 L60,334 C120,328,240,316,360,316 C480,316,600,328,720,334 C840,340,960,342,1080,336 C1200,330,1320,316,1380,309 L1440,302 L1440,400 L1380,400 C1320,400,1200,400,1080,400 C960,400,840,400,720,400 C600,400,480,400,360,400 C240,400,120,400,60,400 L0,400 Z" fill="#1a8a6a" opacity="0.7"/>
+    </svg>
+  </div>
+  <div class="login-card">
+    <div class="login-logo-txt">ILS TOURS</div>
+    <div class="login-title-row">
+      <div class="login-title">Chequeo de Visas</div>
+      <span class="login-version-badge">v8</span>
+    </div>
+    <div class="login-sub">Silversea · King George</div>
+    <div class="login-info-box">Escanea pasaporte y visa con el celular: la app identifica al pasajero y te dice si puede hacer el crucero (visa de doble entrada a Chile). Para crear una operación nueva debes subir la <b>Expected Guest List</b> de Silversea.</div>
+    <input class="login-input login-input-id" id="op-id-input" type="text" placeholder="ID de operación (ej: EV261207)" />
+    <input class="login-input" id="staff-name-input" type="text" placeholder="Tu nombre completo" />
+    <button class="login-btn" onclick="login()">Ingresar a la operación →</button>
+    <button class="login-btn" style="background:#fff;color:#1a7a8a;border:1px solid #1a7a8a;margin-top:10px" onclick="openQuick()">🔎 Consulta rápida de pasaporte</button>
+    <div style="font-size:11.5px;color:#8b93a1;margin-top:6px">Sin operación ni lista: escanea cualquier pasaporte y te dice qué visa necesita.</div>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app">
+  <header>
+    <div class="hdr-row">
+      <div>
+        <div class="hdr-title">🛂 Chequeo de Visas <span class="login-version-badge">v8</span></div>
+        <div class="hdr-sub" id="hdr-sub"></div>
+      </div>
+      <div class="row" style="gap:6px"><button class="hdr-btn" onclick="openQuick()">🔎 Consulta rápida</button><button class="hdr-btn" onclick="logout()">Salir</button></div>
+    </div>
+  </header>
+  <div class="wrap">
+
+    <div class="panel" id="setup-panel">
+      <h3>⚙️ Operación</h3>
+      <div class="grid2">
+        <div><label class="f">Fecha de embarque</label><input type="date" id="trip-start"></div>
+        <div><label class="f">Fecha de término del crucero (regreso a Chile)</label><input type="date" id="trip-end"></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn sm" onclick="saveTrip()">Guardar fechas</button>
+        <label class="btn sm sec" style="display:inline-block">📄 Subir / actualizar Guest List
+          <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="onGuestFile(this)">
+        </label>
+        <button class="btn sm sec" onclick="exportExcel()">⬇ Excel Visa Verification</button>
+        <button class="btn sm sec" onclick="exportZip()">⬇ ZIP fotos</button>
+        <button class="btn sm sec" onclick="showAlerts()">📣 Avisos para Silversea</button>
+      </div>
+      <div id="upload-msg"></div>
+      <div class="muted" id="trip-hint" style="margin-top:6px"></div>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="row" style="margin-bottom:10px">
+      <input type="text" class="search" id="search" placeholder="Buscar nombre, suite o pasaporte…" oninput="render()">
+      <select id="filter" onchange="render()" style="width:auto">
+        <option value="req">Solo requieren visa</option>
+        <option value="all">Todos los pasajeros</option>
+        <option value="issues">Con problema o por revisar</option>
+        <option value="pend">Sin escanear</option>
+        <option value="changes">Cambios entre versiones</option>
+      </select>
+    </div>
+    <div id="list"></div>
+  </div>
+  <button class="fab" onclick="openScan(null)">📷 Escanear documento</button>
+</div>
+
+<!-- ============ MODAL ESCANEO / DETALLE ============ -->
+<div class="modal-bg" id="m-scan"><div class="modal">
+  <div class="row" style="justify-content:space-between"><h2 id="scan-title">Escanear documento</h2><button class="btn sm sec" onclick="closeScan()">Cerrar</button></div>
+  <div id="scan-for" class="muted"></div>
+  <div class="scanbox" id="scan-input-box" style="margin-top:10px">
+    <div style="font-size:14px;margin-bottom:8px">Toma la foto de la <b>página del pasaporte con las 2 líneas de &lt;&lt;&lt;</b> o de la <b>visa</b>. Que se vean completas, derechas y sin reflejo.</div>
+    <label class="btn" style="display:inline-block">📷 Tomar foto
+      <input type="file" accept="image/*" capture="environment" class="hidden" onchange="onScanPhoto(this)">
+    </label>
+    <label class="btn sec" style="display:inline-block">🖼 Subir imagen
+      <input type="file" accept="image/*" class="hidden" onchange="onScanPhoto(this)">
+    </label>
+    <div style="margin-top:8px"><button class="btn sm sec" id="btn-manual" onclick="manualEntry()">✍️ Ingresar o corregir datos a mano (sin foto)</button></div>
+    <div class="progress" id="scan-progress"></div>
+  </div>
+  <div id="crop-box" class="hidden">
+    <div class="info" style="margin-top:10px">Ajusta el recuadro sobre la <b>zona de la visa o las líneas &lt;&lt;&lt;</b>. Puedes hacer zoom con dos dedos (o los botones) y mover la foto.</div>
+    <div class="crop-wrap"><img id="crop-img" alt=""></div>
+    <div class="crop-tools">
+      <button class="btn sm sec" onclick="cropZoom(0.2)">🔍＋</button>
+      <button class="btn sm sec" onclick="cropZoom(-0.2)">🔍－</button>
+      <button class="btn sm sec" onclick="cropRotate(-90)">⟲</button>
+      <button class="btn sm sec" onclick="cropRotate(90)">⟳</button>
+      <button class="btn sm sec" onclick="cropAll()">Toda la foto</button>
+    </div>
+    <div class="row" style="margin-top:10px;justify-content:center">
+      <button class="btn" onclick="confirmCrop()">✔ Leer zona seleccionada</button>
+      <button class="btn sec" onclick="cancelCrop()">Cancelar</button>
+    </div>
+  </div>
+  <div id="scan-result"></div>
+</div></div>
+
+<div class="modal-bg" id="m-zoom"><div class="modal">
+  <div class="row" style="justify-content:space-between"><h2>🔍 Ver documento</h2><button class="btn sm sec" onclick="closeZoom()">Cerrar</button></div>
+  <div class="muted">Zoom con dos dedos o con los botones; arrastra para moverte por la foto.</div>
+  <div class="crop-wrap" style="height:70vh"><img id="zoom-img" alt=""></div>
+  <div class="crop-tools">
+    <button class="btn sm sec" onclick="zoomBy(0.3)">🔍＋</button>
+    <button class="btn sm sec" onclick="zoomBy(-0.3)">🔍－</button>
+    <button class="btn sm sec" onclick="zoomRot(-90)">⟲</button>
+    <button class="btn sm sec" onclick="zoomRot(90)">⟳</button>
+    <button class="btn sm sec" onclick="zoomReset()">Ajustar</button>
+  </div>
+</div></div>
+<datalist id="country-list"></datalist>
+<div class="modal-bg" id="m-pax"><div class="modal" id="pax-modal-body"></div></div>
+<div class="modal-bg" id="m-text"><div class="modal">
+  <div class="row" style="justify-content:space-between"><h2 id="text-title"></h2><button class="btn sm sec" onclick="closeModal('m-text')">Cerrar</button></div>
+  <textarea id="text-body" rows="16" style="margin-top:10px;font-size:13px"></textarea>
+  <button class="btn sm" style="margin-top:8px" onclick="copyText()">Copiar</button>
+</div></div>
+
+<script>
+/* =========================================================
+   CHEQUEO DE VISAS — KING GEORGE  (v8)
+   Firebase: silversea-26-27  →  visacheck/<VOYAGE>/
+     trip   {voyage, start, end, versions, updated}
+     pax/<key>  datos del manifiesto + scan + result (liviano, en vivo)
+     photos/<key>/<passport|doc>  {data, ts, staff}  (solo se lee al abrir)
+   ========================================================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyBx9TV7wd06APe98AIIYyZCjUzIAv2_wH0",
+  authDomain: "silversea-26-27.firebaseapp.com",
+  databaseURL: "https://silversea-26-27-default-rtdb.firebaseio.com",
+  projectId: "silversea-26-27"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+/* ---------- REGLAS (Decreto 359 MINREL, DO 17-sep-2025 + excepciones vigentes) ---------- */
+const COUNTRIES = {"map":{"aruba":"ABW","abw":"ABW","afghanistan":"AFG","islamicrepublicofafghanistan":"AFG","afg":"AFG","angola":"AGO","republicofangola":"AGO","ago":"AGO","anguilla":"AIA","aia":"AIA","alandislands":"ALA","ala":"ALA","albania":"ALB","republicofalbania":"ALB","alb":"ALB","andorra":"AND","principalityofandorra":"AND","and":"AND","unitedarabemirates":"ARE","are":"ARE","argentina":"ARG","argentinerepublic":"ARG","arg":"ARG","armenia":"ARM","republicofarmenia":"ARM","arm":"ARM","americansamoa":"ASM","asm":"ASM","antarctica":"ATA","ata":"ATA","frenchsouthernterritories":"ATF","atf":"ATF","antiguaandbarbuda":"ATG","atg":"ATG","australia":"AUS","aus":"AUS","austria":"AUT","republicofaustria":"AUT","aut":"AUT","azerbaijan":"AZE","republicofazerbaijan":"AZE","aze":"AZE","burundi":"BDI","republicofburundi":"BDI","bdi":"BDI","belgium":"BEL","kingdomofbelgium":"BEL","bel":"BEL","benin":"BEN","republicofbenin":"BEN","ben":"BEN","bonairesinteustatiusandsaba":"BES","bes":"BES","burkinafaso":"BFA","bfa":"BFA","bangladesh":"BGD","peoplesrepublicofbangladesh":"BGD","bgd":"BGD","bulgaria":"BGR","republicofbulgaria":"BGR","bgr":"BGR","bahrain":"BHR","kingdomofbahrain":"BHR","bhr":"BHR","bahamas":"BHS","commonwealthofthebahamas":"BHS","bhs":"BHS","bosniaandherzegovina":"BIH","republicofbosniaandherzegovina":"BIH","bih":"BIH","saintbarthelemy":"BLM","blm":"BLM","belarus":"BLR","republicofbelarus":"BLR","blr":"BLR","belize":"BLZ","blz":"BLZ","bermuda":"BMU","bmu":"BMU","boliviaplurinationalstateof":"BOL","plurinationalstateofbolivia":"BOL","bolivia":"BOL","bol":"BOL","brazil":"BRA","federativerepublicofbrazil":"BRA","bra":"BRA","barbados":"BRB","brb":"BRB","bruneidarussalam":"BRN","brn":"BRN","bhutan":"BTN","kingdomofbhutan":"BTN","btn":"BTN","bouvetisland":"BVT","bvt":"BVT","botswana":"BWA","republicofbotswana":"BWA","bwa":"BWA","centralafricanrepublic":"CAF","caf":"CAF","canada":"CAN","can":"CAN","cocoskeelingislands":"CCK","cck":"CCK","switzerland":"CHE","swissconfederation":"CHE","che":"CHE","chile":"CHL","republicofchile":"CHL","chl":"CHL","china":"CHN","peoplesrepublicofchina":"CHN","chn":"CHN","cotedivoire":"CIV","republicofcotedivoire":"CIV","civ":"CIV","cameroon":"CMR","republicofcameroon":"CMR","cmr":"CMR","congothedemocraticrepublicofthe":"COD","cod":"COD","congo":"COG","republicofthecongo":"COG","cog":"COG","cookislands":"COK","cok":"COK","colombia":"COL","republicofcolombia":"COL","col":"COL","comoros":"COM","unionofthecomoros":"COM","com":"COM","caboverde":"CPV","republicofcaboverde":"CPV","cpv":"CPV","costarica":"CRI","republicofcostarica":"CRI","cri":"CRI","cuba":"CUB","republicofcuba":"CUB","cub":"CUB","curacao":"CUW","cuw":"CUW","christmasisland":"CXR","cxr":"CXR","caymanislands":"CYM","cym":"CYM","cyprus":"CYP","republicofcyprus":"CYP","cyp":"CYP","czechia":"CZE","czechrepublic":"CZE","cze":"CZE","germany":"DEU","federalrepublicofgermany":"DEU","deu":"DEU","djibouti":"DJI","republicofdjibouti":"DJI","dji":"DJI","dominica":"DMA","commonwealthofdominica":"DMA","dma":"DMA","denmark":"DNK","kingdomofdenmark":"DNK","dnk":"DNK","dominicanrepublic":"DOM","dom":"DOM","algeria":"DZA","peoplesdemocraticrepublicofalgeria":"DZA","dza":"DZA","ecuador":"ECU","republicofecuador":"ECU","ecu":"ECU","egypt":"EGY","arabrepublicofegypt":"EGY","egy":"EGY","eritrea":"ERI","thestateoferitrea":"ERI","eri":"ERI","westernsahara":"ESH","esh":"ESH","spain":"ESP","kingdomofspain":"ESP","esp":"ESP","estonia":"EST","republicofestonia":"EST","est":"EST","ethiopia":"ETH","federaldemocraticrepublicofethiopia":"ETH","eth":"ETH","finland":"FIN","republicoffinland":"FIN","fin":"FIN","fiji":"FJI","republicoffiji":"FJI","fji":"FJI","falklandislandsmalvinas":"FLK","flk":"FLK","france":"FRA","frenchrepublic":"FRA","fra":"FRA","faroeislands":"FRO","fro":"FRO","micronesiafederatedstatesof":"FSM","federatedstatesofmicronesia":"FSM","fsm":"FSM","gabon":"GAB","gaboneserepublic":"GAB","gab":"GAB","unitedkingdom":"GBR","unitedkingdomofgreatbritainandnorthernireland":"GBR","gbr":"GBR","georgia":"GEO","geo":"GEO","guernsey":"GGY","ggy":"GGY","ghana":"GHA","republicofghana":"GHA","gha":"GHA","gibraltar":"GIB","gib":"GIB","guinea":"GIN","republicofguinea":"GIN","gin":"GIN","guadeloupe":"GLP","glp":"GLP","gambia":"GMB","republicofthegambia":"GMB","gmb":"GMB","guineabissau":"GNB","republicofguineabissau":"GNB","gnb":"GNB","equatorialguinea":"GNQ","republicofequatorialguinea":"GNQ","gnq":"GNQ","greece":"GRC","hellenicrepublic":"GRC","grc":"GRC","grenada":"GRD","grd":"GRD","greenland":"GRL","grl":"GRL","guatemala":"GTM","republicofguatemala":"GTM","gtm":"GTM","frenchguiana":"GUF","guf":"GUF","guam":"GUM","gum":"GUM","guyana":"GUY","republicofguyana":"GUY","guy":"GUY","hongkong":"HKG","hongkongspecialadministrativeregionofchina":"HKG","hkg":"HKG","heardislandandmcdonaldislands":"HMD","hmd":"HMD","honduras":"HND","republicofhonduras":"HND","hnd":"HND","croatia":"HRV","republicofcroatia":"HRV","hrv":"HRV","haiti":"HTI","republicofhaiti":"HTI","hti":"HTI","hungary":"HUN","hun":"HUN","indonesia":"IDN","republicofindonesia":"IDN","idn":"IDN","isleofman":"IMN","imn":"IMN","india":"IND","republicofindia":"IND","ind":"IND","britishindianoceanterritory":"IOT","iot":"IOT","ireland":"IRL","irl":"IRL","iranislamicrepublicof":"IRN","islamicrepublicofiran":"IRN","iran":"IRN","irn":"IRN","iraq":"IRQ","republicofiraq":"IRQ","irq":"IRQ","iceland":"ISL","republicoficeland":"ISL","isl":"ISL","israel":"ISR","stateofisrael":"ISR","isr":"ISR","italy":"ITA","italianrepublic":"ITA","ita":"ITA","jamaica":"JAM","jam":"JAM","jersey":"JEY","jey":"JEY","jordan":"JOR","hashemitekingdomofjordan":"JOR","jor":"JOR","japan":"JPN","jpn":"JPN","kazakhstan":"KAZ","republicofkazakhstan":"KAZ","kaz":"KAZ","kenya":"KEN","republicofkenya":"KEN","ken":"KEN","kyrgyzstan":"KGZ","kyrgyzrepublic":"KGZ","kgz":"KGZ","cambodia":"KHM","kingdomofcambodia":"KHM","khm":"KHM","kiribati":"KIR","republicofkiribati":"KIR","kir":"KIR","saintkittsandnevis":"KNA","kna":"KNA","korearepublicof":"KOR","southkorea":"KOR","kor":"KOR","kuwait":"KWT","stateofkuwait":"KWT","kwt":"KWT","laopeoplesdemocraticrepublic":"LAO","laos":"LAO","lao":"LAO","lebanon":"LBN","lebaneserepublic":"LBN","lbn":"LBN","liberia":"LBR","republicofliberia":"LBR","lbr":"LBR","libya":"LBY","lby":"LBY","saintlucia":"LCA","lca":"LCA","liechtenstein":"LIE","principalityofliechtenstein":"LIE","lie":"LIE","srilanka":"LKA","democraticsocialistrepublicofsrilanka":"LKA","lka":"LKA","lesotho":"LSO","kingdomoflesotho":"LSO","lso":"LSO","lithuania":"LTU","republicoflithuania":"LTU","ltu":"LTU","luxembourg":"LUX","grandduchyofluxembourg":"LUX","lux":"LUX","latvia":"LVA","republicoflatvia":"LVA","lva":"LVA","macao":"MAC","macaospecialadministrativeregionofchina":"MAC","mac":"MAC","saintmartinfrenchpart":"MAF","maf":"MAF","morocco":"MAR","kingdomofmorocco":"MAR","mar":"MAR","monaco":"MCO","principalityofmonaco":"MCO","mco":"MCO","moldovarepublicof":"MDA","republicofmoldova":"MDA","moldova":"MDA","mda":"MDA","madagascar":"MDG","republicofmadagascar":"MDG","mdg":"MDG","maldives":"MDV","republicofmaldives":"MDV","mdv":"MDV","mexico":"MEX","unitedmexicanstates":"MEX","mex":"MEX","marshallislands":"MHL","republicofthemarshallislands":"MHL","mhl":"MHL","northmacedonia":"MKD","republicofnorthmacedonia":"MKD","mkd":"MKD","mali":"MLI","republicofmali":"MLI","mli":"MLI","malta":"MLT","republicofmalta":"MLT","mlt":"MLT","myanmar":"MMR","republicofmyanmar":"MMR","mmr":"MMR","montenegro":"MNE","mne":"MNE","mongolia":"MNG","mng":"MNG","northernmarianaislands":"MNP","commonwealthofthenorthernmarianaislands":"MNP","mnp":"MNP","mozambique":"MOZ","republicofmozambique":"MOZ","moz":"MOZ","mauritania":"MRT","islamicrepublicofmauritania":"MRT","mrt":"MRT","montserrat":"MSR","msr":"MSR","martinique":"MTQ","mtq":"MTQ","mauritius":"MUS","republicofmauritius":"MUS","mus":"MUS","malawi":"MWI","republicofmalawi":"MWI","mwi":"MWI","malaysia":"MYS","mys":"MYS","mayotte":"MYT","myt":"MYT","namibia":"NAM","republicofnamibia":"NAM","nam":"NAM","newcaledonia":"NCL","ncl":"NCL","niger":"NER","republicoftheniger":"NER","ner":"NER","norfolkisland":"NFK","nfk":"NFK","nigeria":"NGA","federalrepublicofnigeria":"NGA","nga":"NGA","nicaragua":"NIC","republicofnicaragua":"NIC","nic":"NIC","niue":"NIU","niu":"NIU","netherlands":"NLD","kingdomofthenetherlands":"NLD","nld":"NLD","norway":"NOR","kingdomofnorway":"NOR","nor":"NOR","nepal":"NPL","federaldemocraticrepublicofnepal":"NPL","npl":"NPL","nauru":"NRU","republicofnauru":"NRU","nru":"NRU","newzealand":"NZL","nzl":"NZL","oman":"OMN","sultanateofoman":"OMN","omn":"OMN","pakistan":"PAK","islamicrepublicofpakistan":"PAK","pak":"PAK","panama":"PAN","republicofpanama":"PAN","pan":"PAN","pitcairn":"PCN","pcn":"PCN","peru":"PER","republicofperu":"PER","per":"PER","philippines":"PHL","republicofthephilippines":"PHL","phl":"PHL","palau":"PLW","republicofpalau":"PLW","plw":"PLW","papuanewguinea":"PNG","independentstateofpapuanewguinea":"PNG","png":"PNG","poland":"POL","republicofpoland":"POL","pol":"POL","puertorico":"PRI","pri":"PRI","koreademocraticpeoplesrepublicof":"PRK","democraticpeoplesrepublicofkorea":"PRK","northkorea":"PRK","prk":"PRK","portugal":"PRT","portugueserepublic":"PRT","prt":"PRT","paraguay":"PRY","republicofparaguay":"PRY","pry":"PRY","palestinestateof":"PSE","thestateofpalestine":"PSE","pse":"PSE","frenchpolynesia":"PYF","pyf":"PYF","qatar":"QAT","stateofqatar":"QAT","qat":"QAT","reunion":"REU","reu":"REU","romania":"ROU","rou":"ROU","russianfederation":"RUS","rus":"RUS","rwanda":"RWA","rwandeserepublic":"RWA","rwa":"RWA","saudiarabia":"SAU","kingdomofsaudiarabia":"SAU","sau":"SAU","sudan":"SDN","republicofthesudan":"SDN","sdn":"SDN","senegal":"SEN","republicofsenegal":"SEN","sen":"SEN","singapore":"SGP","republicofsingapore":"SGP","sgp":"SGP","southgeorgiaandthesouthsandwichislands":"SGS","sgs":"SGS","sainthelenaascensionandtristandacunha":"SHN","shn":"SHN","svalbardandjanmayen":"SJM","sjm":"SJM","solomonislands":"SLB","slb":"SLB","sierraleone":"SLE","republicofsierraleone":"SLE","sle":"SLE","elsalvador":"SLV","republicofelsalvador":"SLV","slv":"SLV","sanmarino":"SMR","republicofsanmarino":"SMR","smr":"SMR","somalia":"SOM","federalrepublicofsomalia":"SOM","som":"SOM","saintpierreandmiquelon":"SPM","spm":"SPM","serbia":"SRB","republicofserbia":"SRB","srb":"SRB","southsudan":"SSD","republicofsouthsudan":"SSD","ssd":"SSD","saotomeandprincipe":"STP","democraticrepublicofsaotomeandprincipe":"STP","stp":"STP","suriname":"SUR","republicofsuriname":"SUR","sur":"SUR","slovakia":"SVK","slovakrepublic":"SVK","svk":"SVK","slovenia":"SVN","republicofslovenia":"SVN","svn":"SVN","sweden":"SWE","kingdomofsweden":"SWE","swe":"SWE","eswatini":"SWZ","kingdomofeswatini":"SWZ","swz":"SWZ","sintmaartendutchpart":"SXM","sxm":"SXM","seychelles":"SYC","republicofseychelles":"SYC","syc":"SYC","syrianarabrepublic":"SYR","syria":"SYR","syr":"SYR","turksandcaicosislands":"TCA","tca":"TCA","chad":"TCD","republicofchad":"TCD","tcd":"TCD","togo":"TGO","togoleserepublic":"TGO","tgo":"TGO","thailand":"THA","kingdomofthailand":"THA","tha":"THA","tajikistan":"TJK","republicoftajikistan":"TJK","tjk":"TJK","tokelau":"TKL","tkl":"TKL","turkmenistan":"TKM","tkm":"TKM","timorleste":"TLS","democraticrepublicoftimorleste":"TLS","tls":"TLS","tonga":"TON","kingdomoftonga":"TON","ton":"TON","trinidadandtobago":"TTO","republicoftrinidadandtobago":"TTO","tto":"TTO","tunisia":"TUN","republicoftunisia":"TUN","tun":"TUN","turkiye":"TUR","republicofturkiye":"TUR","tur":"TUR","tuvalu":"TUV","tuv":"TUV","taiwanprovinceofchina":"TWN","taiwan":"TWN","twn":"TWN","tanzaniaunitedrepublicof":"TZA","unitedrepublicoftanzania":"TZA","tanzania":"TZA","tza":"TZA","uganda":"UGA","republicofuganda":"UGA","uga":"UGA","ukraine":"UKR","ukr":"UKR","unitedstatesminoroutlyingislands":"UMI","umi":"UMI","uruguay":"URY","easternrepublicofuruguay":"URY","ury":"URY","unitedstates":"USA","unitedstatesofamerica":"USA","usa":"USA","uzbekistan":"UZB","republicofuzbekistan":"UZB","uzb":"UZB","holyseevaticancitystate":"VAT","vat":"VAT","saintvincentandthegrenadines":"VCT","vct":"VCT","venezuelabolivarianrepublicof":"VEN","bolivarianrepublicofvenezuela":"VEN","venezuela":"VEN","ven":"VEN","virginislandsbritish":"VGB","britishvirginislands":"VGB","vgb":"VGB","virginislandsus":"VIR","virginislandsoftheunitedstates":"VIR","vir":"VIR","vietnam":"VNM","socialistrepublicofvietnam":"VNM","vnm":"VNM","vanuatu":"VUT","republicofvanuatu":"VUT","vut":"VUT","wallisandfutuna":"WLF","wlf":"WLF","samoa":"WSM","independentstateofsamoa":"WSM","wsm":"WSM","yemen":"YEM","republicofyemen":"YEM","yem":"YEM","southafrica":"ZAF","republicofsouthafrica":"ZAF","zaf":"ZAF","zambia":"ZMB","republicofzambia":"ZMB","zmb":"ZMB","zimbabwe":"ZWE","republicofzimbabwe":"ZWE","zwe":"ZWE","korea":"KOR","republicofchina":"CHN","macau":"MAC","us":"USA","uk":"GBR","greatbritain":"GBR","england":"GBR","scotland":"GBR","russia":"RUS","holland":"NLD","ivorycoast":"CIV","swaziland":"SWZ","capeverde":"CPV","burma":"MMR","easttimor":"TLS","kosovo":"XKX","palestine":"PSE","micronesia":"FSM","brunei":"BRN","democraticrepublicofthecongo":"COD","congodemocraticrepublic":"COD","turkey":"TUR","vatican":"VAT","stateless":"XXA","deutschland":"DEU","d":"DEU","rks":"XKX","gbd":"GBR","gbn":"GBR","gbo":"GBR","gbp":"GBR","gbs":"GBR","uno":"UNO","xxa":"XXA","xxb":"XXB","xxc":"XXC","xxx":"XXA","uae":"ARE"},"names":{"ABW":"Aruba","AFG":"Afghanistan","AGO":"Angola","AIA":"Anguilla","ALA":"Åland Islands","ALB":"Albania","AND":"Andorra","ARE":"United Arab Emirates","ARG":"Argentina","ARM":"Armenia","ASM":"American Samoa","ATA":"Antarctica","ATF":"French Southern Territories","ATG":"Antigua and Barbuda","AUS":"Australia","AUT":"Austria","AZE":"Azerbaijan","BDI":"Burundi","BEL":"Belgium","BEN":"Benin","BES":"Bonaire, Sint Eustatius and Saba","BFA":"Burkina Faso","BGD":"Bangladesh","BGR":"Bulgaria","BHR":"Bahrain","BHS":"Bahamas","BIH":"Bosnia and Herzegovina","BLM":"Saint Barthélemy","BLR":"Belarus","BLZ":"Belize","BMU":"Bermuda","BOL":"Bolivia","BRA":"Brazil","BRB":"Barbados","BRN":"Brunei Darussalam","BTN":"Bhutan","BVT":"Bouvet Island","BWA":"Botswana","CAF":"Central African Republic","CAN":"Canada","CCK":"Cocos (Keeling) Islands","CHE":"Switzerland","CHL":"Chile","CHN":"China","CIV":"Côte d'Ivoire","CMR":"Cameroon","COD":"Congo, The Democratic Republic of the","COG":"Congo","COK":"Cook Islands","COL":"Colombia","COM":"Comoros","CPV":"Cabo Verde","CRI":"Costa Rica","CUB":"Cuba","CUW":"Curaçao","CXR":"Christmas Island","CYM":"Cayman Islands","CYP":"Cyprus","CZE":"Czechia","DEU":"Germany","DJI":"Djibouti","DMA":"Dominica","DNK":"Denmark","DOM":"Dominican Republic","DZA":"Algeria","ECU":"Ecuador","EGY":"Egypt","ERI":"Eritrea","ESH":"Western Sahara","ESP":"Spain","EST":"Estonia","ETH":"Ethiopia","FIN":"Finland","FJI":"Fiji","FLK":"Falkland Islands (Malvinas)","FRA":"France","FRO":"Faroe Islands","FSM":"Micronesia, Federated States of","GAB":"Gabon","GBR":"Reino Unido","GEO":"Georgia","GGY":"Guernsey","GHA":"Ghana","GIB":"Gibraltar","GIN":"Guinea","GLP":"Guadeloupe","GMB":"Gambia","GNB":"Guinea-Bissau","GNQ":"Equatorial Guinea","GRC":"Greece","GRD":"Grenada","GRL":"Greenland","GTM":"Guatemala","GUF":"French Guiana","GUM":"Guam","GUY":"Guyana","HKG":"Hong Kong","HMD":"Heard Island and McDonald Islands","HND":"Honduras","HRV":"Croatia","HTI":"Haiti","HUN":"Hungary","IDN":"Indonesia","IMN":"Isle of Man","IND":"India","IOT":"British Indian Ocean Territory","IRL":"Ireland","IRN":"Iran","IRQ":"Iraq","ISL":"Iceland","ISR":"Israel","ITA":"Italy","JAM":"Jamaica","JEY":"Jersey","JOR":"Jordan","JPN":"Japan","KAZ":"Kazakhstan","KEN":"Kenya","KGZ":"Kyrgyzstan","KHM":"Cambodia","KIR":"Kiribati","KNA":"Saint Kitts and Nevis","KOR":"Corea del Sur","KWT":"Kuwait","LAO":"Laos","LBN":"Lebanon","LBR":"Liberia","LBY":"Libya","LCA":"Saint Lucia","LIE":"Liechtenstein","LKA":"Sri Lanka","LSO":"Lesotho","LTU":"Lithuania","LUX":"Luxembourg","LVA":"Latvia","MAC":"Macao","MAF":"Saint Martin (French part)","MAR":"Morocco","MCO":"Monaco","MDA":"Moldova","MDG":"Madagascar","MDV":"Maldives","MEX":"Mexico","MHL":"Marshall Islands","MKD":"North Macedonia","MLI":"Mali","MLT":"Malta","MMR":"Myanmar","MNE":"Montenegro","MNG":"Mongolia","MNP":"Northern Mariana Islands","MOZ":"Mozambique","MRT":"Mauritania","MSR":"Montserrat","MTQ":"Martinique","MUS":"Mauritius","MWI":"Malawi","MYS":"Malaysia","MYT":"Mayotte","NAM":"Namibia","NCL":"New Caledonia","NER":"Niger","NFK":"Norfolk Island","NGA":"Nigeria","NIC":"Nicaragua","NIU":"Niue","NLD":"Netherlands","NOR":"Norway","NPL":"Nepal","NRU":"Nauru","NZL":"New Zealand","OMN":"Oman","PAK":"Pakistan","PAN":"Panama","PCN":"Pitcairn","PER":"Peru","PHL":"Philippines","PLW":"Palau","PNG":"Papua New Guinea","POL":"Poland","PRI":"Puerto Rico","PRK":"Corea del Norte","PRT":"Portugal","PRY":"Paraguay","PSE":"Palestine, State of","PYF":"French Polynesia","QAT":"Qatar","REU":"Réunion","ROU":"Romania","RUS":"Russian Federation","RWA":"Rwanda","SAU":"Saudi Arabia","SDN":"Sudan","SEN":"Senegal","SGP":"Singapore","SGS":"South Georgia and the South Sandwich Islands","SHN":"Saint Helena, Ascension and Tristan da Cunha","SJM":"Svalbard and Jan Mayen","SLB":"Solomon Islands","SLE":"Sierra Leone","SLV":"El Salvador","SMR":"San Marino","SOM":"Somalia","SPM":"Saint Pierre and Miquelon","SRB":"Serbia","SSD":"South Sudan","STP":"Sao Tome and Principe","SUR":"Suriname","SVK":"Slovakia","SVN":"Slovenia","SWE":"Sweden","SWZ":"Eswatini","SXM":"Sint Maarten (Dutch part)","SYC":"Seychelles","SYR":"Syria","TCA":"Turks and Caicos Islands","TCD":"Chad","TGO":"Togo","THA":"Thailand","TJK":"Tajikistan","TKL":"Tokelau","TKM":"Turkmenistan","TLS":"Timor-Leste","TON":"Tonga","TTO":"Trinidad and Tobago","TUN":"Tunisia","TUR":"Türkiye","TUV":"Tuvalu","TWN":"Taiwan","TZA":"Tanzania","UGA":"Uganda","UKR":"Ukraine","UMI":"United States Minor Outlying Islands","URY":"Uruguay","USA":"Estados Unidos","UZB":"Uzbekistan","VAT":"Holy See (Vatican City State)","VCT":"Saint Vincent and the Grenadines","VEN":"Venezuela","VGB":"Virgin Islands, British","VIR":"Virgin Islands, U.S.","VNM":"Vietnam","VUT":"Vanuatu","WLF":"Wallis and Futuna","WSM":"Samoa","YEM":"Yemen","ZAF":"South Africa","ZMB":"Zambia","ZWE":"Zimbabwe","XKX":"Kosovo","XXA":"Apátrida","XXB":"Refugiado","XXC":"Refugiado","UNO":"Naciones Unidas"},"req":["AFG","AGO","SAU","DZA","ARM","AZE","BHR","BGD","BLR","BEN","BTN","BWA","BRN","BFA","BDI","CPV","KHM","CMR","QAT","TCD","CHN","COD","COG","PRK","CIV","CUB","DJI","DMA","EGY","ERI","SWZ","ETH","PHL","GAB","GMB","GHA","GIN","GNB","GNQ","HTI","IND","IRQ","IRN","COM","MHL","SLB","JOR","KAZ","KEN","KGZ","KIR","XKX","KWT","LAO","LSO","LBN","LBR","LBY","MDG","MWI","MDV","MLI","MAR","MRT","FSM","MOZ","MMR","NAM","NRU","NPL","NER","NGA","OMN","PAK","PLW","PSE","PNG","CAF","DOM","RWA","WSM","STP","SEN","SYC","SLE","SYR","SOM","LKA","SDN","SSD","TZA","TJK","TLS","TGO","TUN","TKM","TUV","UGA","UZB","VUT","VEN","YEM","ZMB","ZWE"]};
+const REQ = new Set(COUNTRIES.req.concat(['XXA','XXB','XXC']));
+// Excepciones: China (visa EE.UU. o Canadá no C/tránsito, o Green Card, 6 meses de vigencia);
+// India y Rep. Dominicana (visa EE.UU. no C, o Green Card, 6 meses).
+const EXEMPT_DOCS = {
+  CHN:['US_VISA','CAN_VISA','GREEN_CARD'],
+  IND:['US_VISA','GREEN_CARD'],
+  DOM:['US_VISA','GREEN_CARD']
+};
+// Exentos si tienen residencia permanente en Colombia, México o Perú (Alianza del Pacífico)
+const PA_RES = new Set('BLR BWA BRN BFA KHM CIV CUB DMA GAB GHA MHL SLB KIR MDG MWI MDV FSM NRU PLW PNG WSM SYC TLS TUV VUT ZMB ZWE'.split(' '));
+const DOC_TYPES = {
+  CHL_MULTI:'Visa Chile — múltiple / doble entrada',
+  CHL_SINGLE:'Visa Chile — una sola entrada',
+  US_VISA:'Visa de EE.UU.',
+  CAN_VISA:'Visa de Canadá',
+  GREEN_CARD:'Green Card (residencia EE.UU.)',
+  PA_RES:'Residencia permanente Colombia / México / Perú',
+  OTHER:'Otro documento'
+};
+const SERMIG_LINK = 'https://serviciomigraciones.cl/en/permanencia-transitoria-permit/extension/';
+
+function normKey(s){ return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,''); }
+function natToA3(s){
+  if(!s) return '';
+  const t = String(s).trim().replace(/,\s*none\s*$/i,'').replace(/[,;.]+$/,'');
+  if(/^[A-Z<]{1,3}$/.test(t)){ const k = t.replace(/</g,''); return COUNTRIES.map[normKey(k)] || ''; }
+  return COUNTRIES.map[normKey(t)] || '';
+}
+function natName(a3){ return (COUNTRIES.names[a3]) || a3 || '¿?'; }
+function needsVisa(a3){ return REQ.has(a3); }
+
+/* ---------- ESTADO ---------- */
+let staffName = '', voyage = '', trip = {}, paxDb = {}, ref = null, modalOpen = false;
+let scanForKey = null, lastScan = null, lastPhoto = null, lastOcrText = '';
+
+function opRef(){ return db.ref('visacheck/' + voyage); }
+function safe(s){ return String(s||'').replace(/[.#$\[\]\/]/g,'_'); }
+function nowStr(){ const d=new Date(); return d.toLocaleDateString('es-CL')+' '+d.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'}); }
+function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function slug(s){ return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,''); }
+function paxKey(surname, first, dob){ return safe(slug(surname)+'__'+slug(first)+'__'+(dob||'').replace(/-/g,'')); }
+function ymd(d){ if(!d) return ''; const x = d instanceof Date ? d : new Date(d); if(isNaN(x)) return ''; return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); }
+function fmtDate(s){ if(!s) return '—'; const [y,m,d]=s.split('-'); return d+'/'+m+'/'+y; }
+function addDays(s,n){ const d=new Date(s+'T12:00:00'); d.setDate(d.getDate()+Number(n)); return ymd(d); }
+function addMonths(s,n){ const d=new Date(s+'T12:00:00'); d.setMonth(d.getMonth()+n); return ymd(d); }
+function dmyShort(s){ if(!s) return ''; const M=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC']; const [y,m,d]=s.split('-'); return d+M[+m-1]+y.slice(2); }
+
+/* ---------- LOGIN ---------- */
+async function login(){
+  const id = document.getElementById('op-id-input').value.trim().toUpperCase().replace(/\s+/g,'');
+  const nm = document.getElementById('staff-name-input').value.trim();
+  if(!id || !nm){ alert('Ingresa el ID de operación y tu nombre.'); return; }
+  voyage = safe(id); staffName = nm;
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('hdr-sub').textContent = 'Operación ' + voyage + ' · ' + staffName;
+  ref = opRef();
+  ref.child('trip').on('value', s=>{ trip = s.val()||{}; fillTrip(); if(!modalOpen) render(); });
+  ref.child('pax').on('value', s=>{ paxDb = s.val()||{}; if(!modalOpen) render(); });
+}
+function logout(){ if(ref){ ref.child('trip').off(); ref.child('pax').off(); } location.reload(); }
+document.addEventListener('keydown',e=>{ if(e.key==='Enter' && document.getElementById('login-screen').style.display!=='none') login(); });
+
+function fillTrip(){
+  document.getElementById('trip-start').value = trip.start||'';
+  document.getElementById('trip-end').value = trip.end||'';
+  const h = [];
+  if(!trip.end) h.push('⚠️ Falta la fecha de término: sin ella no se puede verificar vigencia ni días de estadía.');
+  if(trip.versions) h.push('Guest List cargada: ' + escapeHtml(trip.versions[trip.versions.length-1].name) + ' (' + escapeHtml(trip.versions[trip.versions.length-1].ts) + ')');
+  document.getElementById('trip-hint').innerHTML = h.join('<br>');
+}
+async function saveTrip(){
+  const start = document.getElementById('trip-start').value, end = document.getElementById('trip-end').value;
+  await ref.child('trip').update({start, end, voyage, updated: nowStr()});
+  await recomputeAll();
+  flash('Fechas guardadas y verificaciones recalculadas.');
+}
+function flash(msg, cls){ document.getElementById('upload-msg').innerHTML = '<div class="'+(cls||'info')+'">'+msg+'</div>'; }
+
+/* ---------- GUEST LIST ---------- */
+function onGuestFile(inp){
+  const f = inp.files[0]; inp.value=''; if(!f) return;
+  const r = new FileReader();
+  r.onload = e => {
+    try{
+      const wb = XLSX.read(e.target.result, {type:'array', cellDates:true});
+      // hoja por defecto: la última "Vers N"; si no, la primera con SURNAME + NATIONALITY
+      // hojas con encabezado de pasajeros y al menos una fila con apellido (las "Vers" vacías y la hoja Visa Verification no cuentan)
+      const cands = wb.SheetNames.filter(n => {
+        if(/verif/i.test(n)) return false;
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''});
+        const h = findHeader(rows); if(h<0) return false;
+        const si = colIdx(rows[h].map(normKey),'surname','lastname');
+        return rows.slice(h+1).some(r=>String(r[si]||'').trim());
+      });
+      if(!cands.length){ flash('No encontré una hoja con columnas SURNAME y NATIONALITY.', 'alert'); return; }
+      const vers = cands.filter(n=>/vers/i.test(n)).sort((a,b)=>(parseInt(b.replace(/\D/g,''))||0)-(parseInt(a.replace(/\D/g,''))||0));
+      let sheet = vers[0] || cands[0];
+      if(cands.length>1){
+        const pick = prompt('El archivo tiene varias hojas con pasajeros:\n' + cands.map((n,i)=>(i+1)+'. '+n).join('\n') + '\n\nEscribe el número de la hoja a cargar:', String(cands.indexOf(sheet)+1));
+        if(pick===null) return;
+        sheet = cands[(parseInt(pick)||1)-1] || sheet;
+      }
+      importGuestRows(XLSX.utils.sheet_to_json(wb.Sheets[sheet],{header:1,raw:true,defval:''}), f.name + ' · ' + sheet);
+    }catch(err){ console.error(err); flash('No se pudo leer el archivo: '+escapeHtml(err.message), 'alert'); }
+  };
+  r.readAsArrayBuffer(f);
+}
+function findHeader(rows){
+  for(let i=0;i<Math.min(rows.length,25);i++){
+    const t = rows[i].map(c=>normKey(c));
+    if(t.some(c=>c==='surname'||c==='lastname') && t.some(c=>c.startsWith('nationality'))) return i;
+  }
+  return -1;
+}
+function colIdx(head, ...names){ for(const n of names){ const i = head.findIndex(h=>h===n || h.startsWith(n)); if(i>=0) return i; } return -1; }
+function toDateStr(v){
+  if(v instanceof Date) return ymd(new Date(v.getTime() + 12*3600e3));
+  if(typeof v==='number'){ const d = XLSX.SSF.parse_date_code(v); return d ? d.y+'-'+String(d.m).padStart(2,'0')+'-'+String(d.d).padStart(2,'0') : ''; }
+  const s = String(v||'').trim(); if(!s) return '';
+  const m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/); if(m) return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+  return ymd(new Date(s));
+}
+async function importGuestRows(rows, label){
+  const h = findHeader(rows);
+  const head = rows[h].map(normKey);
+  const C = { suite:colIdx(head,'suite','cabin'), sur:colIdx(head,'surname','lastname'), first:colIdx(head,'firstname','givenname'),
+    gender:colIdx(head,'gender','sex'), title:colIdx(head,'title'), dob:colIdx(head,'birthdate','dateofbirth','dob'),
+    pass:colIdx(head,'passportnumber','passport'), nat:colIdx(head,'nationality') };
+  // fecha de embarque: primera fecha en las filas sobre el encabezado
+  let fileDate = '';
+  for(let i=0;i<h;i++) for(const c of rows[i]) if(c instanceof Date && !fileDate) fileDate = toDateStr(c);
+  const incoming = {}; let lastSuite='';
+  for(let i=h+1;i<rows.length;i++){
+    const r = rows[i]; const sur = String(r[C.sur]||'').trim().replace(/\.+$/,''); const first = String(C.first>=0?r[C.first]:'').trim();
+    if(!sur || /^(total|missing|visa)/i.test(sur)) continue;
+    const suite = String(C.suite>=0?r[C.suite]:'').trim() || lastSuite; lastSuite = suite;
+    const dob = C.dob>=0 ? toDateStr(r[C.dob]) : '';
+    const natTxt = String(C.nat>=0?r[C.nat]:'').trim();
+    const a3 = natToA3(natTxt);
+    const key = paxKey(sur, first, dob);
+    incoming[key] = { suite, surname:sur, first, gender:String(C.gender>=0?r[C.gender]:'').trim(), title:String(C.title>=0?r[C.title]:'').trim(),
+      dob, passport:String(C.pass>=0?r[C.pass]:'').trim().toUpperCase(), natTxt, nat3:a3 };
+  }
+  const n = Object.keys(incoming).length;
+  if(!n){ flash('No encontré pasajeros bajo el encabezado.', 'alert'); return; }
+  const upd = {}; const added=[], removed=[], passCh=[], natCh=[], unknownNat=[];
+  for(const [k,p] of Object.entries(incoming)){
+    const old = paxDb[k];
+    for(const f of ['suite','surname','first','gender','title','dob','passport','natTxt','nat3']) upd['pax/'+k+'/'+f] = p[f];
+    upd['pax/'+k+'/removed'] = null;
+    if(!p.nat3) unknownNat.push(p.surname+' '+p.first+' ('+(p.natTxt||'sin nacionalidad')+')');
+    if(!old){ if(trip.versions) { added.push(p.surname+' '+p.first); upd['pax/'+k+'/change'] = 'Nuevo en '+label; } }
+    else{
+      if(old.passport && p.passport && old.passport!==p.passport){ passCh.push(p.surname+' '+p.first+': '+old.passport+' → '+p.passport); upd['pax/'+k+'/change'] = 'Pasaporte cambió: '+old.passport+' → '+p.passport; }
+      if(old.nat3 && old.nat3!==p.nat3){ natCh.push(p.surname+' '+p.first); upd['pax/'+k+'/change'] = 'Nacionalidad cambió: '+old.natTxt+' → '+p.natTxt; }
+    }
+  }
+  for(const [k,old] of Object.entries(paxDb)){ if(!incoming[k] && !old.removed && !old.manual){ removed.push(old.surname+' '+old.first); upd['pax/'+k+'/removed']=true; upd['pax/'+k+'/change']='Ya no aparece en '+label; } }
+  const versions = (trip.versions||[]).concat([{name:label, ts:nowStr(), staff:staffName, count:n}]);
+  upd['trip/versions'] = versions; upd['trip/voyage'] = voyage;
+  if(fileDate && !trip.start) upd['trip/start'] = fileDate;
+  await ref.update(upd);
+  await recomputeAll();
+  const reqN = Object.values(incoming).filter(p=>needsVisa(p.nat3)).length;
+  const L = (t,a)=> a.length ? '<br><b>'+t+' ('+a.length+'):</b> '+a.map(escapeHtml).join('; ') : '';
+  flash('✅ Cargados <b>'+n+'</b> pasajeros de '+escapeHtml(label)+'. Requieren visa: <b>'+reqN+'</b>.'
+    + L('Nuevos',added) + L('Ya no aparecen',removed) + L('Cambio de pasaporte (avisar a Silversea)',passCh) + L('Cambio de nacionalidad',natCh) + L('Nacionalidad no reconocida — revisar',unknownNat),
+    (passCh.length||unknownNat.length)?'alert':'info');
+}
+
+/* ---------- MRZ ---------- */
+const CW=[7,3,1];
+function mrzVal(c){ if(c==='<') return 0; if(/[0-9]/.test(c)) return +c; return c.charCodeAt(0)-55; }
+function checkDigit(s){ let t=0; for(let i=0;i<s.length;i++) t+=mrzVal(s[i])*CW[i%3]; return String(t%10); }
+const TO_DIGIT={O:'0',Q:'0',D:'0',U:'0',I:'1',L:'1',T:'1',Z:'2',S:'5',B:'8',G:'6',A:'4'};
+const TO_ALPHA={'0':'O','1':'I','2':'Z','5':'S','8':'B','6':'G','4':'A'};
+function digits(s){ return s.split('').map(c=>TO_DIGIT[c]||c).join(''); }
+function alphas(s){ return s.split('').map(c=>TO_ALPHA[c]||c).join(''); }
+function mrzDate(s, kind){
+  if(!/^\d{6}$/.test(s)) return '';
+  let yy=+s.slice(0,2), mm=s.slice(2,4), dd=s.slice(4,6);
+  const cy = new Date().getFullYear()%100;
+  const y = kind==='dob' ? (yy>cy ? 1900+yy : 2000+yy) : (yy < 70 ? 2000+yy : 1900+yy);
+  if(+mm<1||+mm>12||+dd<1||+dd>31) return '';
+  return y+'-'+mm+'-'+dd;
+}
+function cleanLine(l){
+  return l.toUpperCase().replace(/[«‹(\[{]/g,'<').replace(/\s+/g,'').replace(/[^A-Z0-9<]/g,'');
+}
+function names(field){
+  const f = field.replace(/^<+|<+$/g,'');
+  const [sur, ...rest] = f.split(/<<+/);
+  // los nombres de pila van separados por un solo '<'; lo que viene después de '<<' es relleno (a veces mal leído como L/K)
+  const given = (rest[0]||'').split('<').filter(w=>w && !/^(.)\1{2,}$/.test(w)).join(' ');
+  return { surname: alphas((sur||'').replace(/</g,' ').trim()), given: alphas(given) };
+}
+// Recibe líneas de OCR y devuelve el MRZ detectado (TD3 pasaporte/visa MRV-A, MRV-B, TD1 tarjetas)
+function parseMRZ(text){
+  const lines = text.split(/\n/).map(cleanLine).map(l=>l.replace(/[KL]{3,}/g,m=>'<'.repeat(m.length))).filter(l=>l.length>=26 && ((l.match(/</g)||[]).length>=2 || anchorLine2(l)));
+  // fusionar líneas partidas
+  const out = [];
+  for(let i=0;i<lines.length;i++){ out.push(lines[i]); }
+  // TD3 / MRV: 2 líneas largas
+  for(let i=0;i<out.length-1;i++){
+    const a=out[i], b=out[i+1];
+    if(a.length>=36 && b.length>=36 && /[PVI][A-Z<][A-Z<]{3}/.test(a.slice(0,8))) {
+      const r = parseTD3(a, b); if(r && r.score>=2) return r;
+    }
+  }
+  // TD1: 3 líneas de 30
+  for(let i=0;i<out.length-2;i++){
+    const a=out[i], b=out[i+1], c=out[i+2];
+    if(a.length>=28 && b.length>=28 && c.length>=20){ const r = parseTD1(a,b,c); if(r && r.score>=2) return r; }
+  }
+  // último intento: cualquier par largo, o solo la línea 2 si la 1 no se leyó
+  for(let i=0;i<out.length-1;i++){ const r = parseTD3(out[i], out[i+1]); if(r && r.score>=2) return r; }
+  for(let i=0;i<out.length;i++){ if(anchorLine2(out[i])){ const r = parseTD3(i>0?out[i-1]:'', out[i]); if(r && r.score>=2) return r; } }
+  return null;
+}
+function fit(s, n){ s = s.slice(0,n); return s + '<'.repeat(Math.max(0,n-s.length)); }
+// Busca en la línea 2 el bloque fijo NAC(3) NACIM(6) dígito SEXO VENC(6) dígito, aunque la línea venga cortada o con basura delante
+function anchorLine2(l2){
+  const re = /([A-Z<]{3})([0-9OIDLSBZ]{6})([0-9OIDLSBZ])([MFX<])([0-9OIDLSBZ]{6})([0-9OIDLSBZ])/g; let m, best=null;
+  while((m = re.exec(l2))){
+    const dob=digits(m[2]), dc=digits(m[3]), exp=digits(m[5]), ec=digits(m[6]);
+    const sc = (checkDigit(dob)===dc) + (checkDigit(exp)===ec);
+    if(!best || sc>best.sc) best = {sc, idx:m.index};
+  }
+  if(!best || best.sc<1) return null;
+  const pre = l2.slice(0,best.idx);
+  const head = pre.length>=10 ? pre.slice(-10) : '<'.repeat(10-pre.length)+pre;
+  return head + l2.slice(best.idx);
+}
+function parseTD3(l1, l2){
+  const len = l2.length >= 40 ? 44 : 36;
+  const a2 = anchorLine2(l2); if(a2) l2 = a2;
+  // línea 1: buscar "P<XXX" / "V<XXX" aunque venga con basura delante
+  const km = l1.slice(0,12).match(/([PVI])[A-Z<]([A-Z]{3})/);
+  if(km) l1 = l1.slice(km.index);
+  l1 = fit(l1, len); l2 = fit(l2, len);
+  const kind = km ? l1[0] : '?';
+  const issuer = km ? alphas(l1.slice(2,5)).replace(/</g,'') : '';
+  const nm = names(km ? l1.slice(5) : l1.replace(/^[^<]*?(?=[A-Z]+<<)/,''));
+  const docRaw = l2.slice(0,9), docChk = digits(l2[9]);
+  const dobRaw = digits(l2.slice(13,19)), dobChk = digits(l2[19]);
+  const expRaw = digits(l2.slice(21,27)), expChk = digits(l2[27]);
+  const nat = alphas(l2.slice(10,13)).replace(/</g,'');
+  let score = 0; const bad=[];
+  // número: probar versión con O→0 si el dígito no cuadra
+  let doc = docRaw;
+  if(checkDigit(doc)===docChk) score++; else { const d2 = docRaw.replace(/O/g,'0'); if(checkDigit(d2)===docChk){ doc=d2; score++; } else bad.push('número'); }
+  if(checkDigit(dobRaw)===dobChk) score++; else bad.push('nacimiento');
+  if(checkDigit(expRaw)===expChk) score++; else bad.push('vencimiento');
+  return { format: len===44?'TD3':'MRV-B', kind, docCode:l1.slice(0,2).replace(/</g,''), issuer:natToA3(issuer)||issuer, nat:natToA3(nat)||nat,
+    number: doc.replace(/</g,''), dob: mrzDate(dobRaw,'dob'), expiry: mrzDate(expRaw,'exp'), sex: l2[20],
+    surname: nm.surname, given: nm.given, score, bad, raw:[l1,l2] };
+}
+function parseTD1(l1,l2,l3){
+  l1=fit(l1,30); l2=fit(l2,30); l3=fit(l3,30);
+  const doc = l1.slice(5,14), docChk = digits(l1[14]);
+  const dobRaw = digits(l2.slice(0,6)), dobChk = digits(l2[6]);
+  const expRaw = digits(l2.slice(8,14)), expChk = digits(l2[14]);
+  let score=0; const bad=[];
+  if(checkDigit(doc)===docChk) score++; else bad.push('número');
+  if(checkDigit(dobRaw)===dobChk) score++; else bad.push('nacimiento');
+  if(checkDigit(expRaw)===expChk) score++; else bad.push('vencimiento');
+  const nm = names(l3); const issuer = alphas(l1.slice(2,5)).replace(/</g,'');
+  return { format:'TD1', kind:l1[0], docCode:l1.slice(0,2).replace(/</g,''), issuer:natToA3(issuer)||issuer, nat: natToA3(alphas(l2.slice(15,18)).replace(/</g,'')),
+    number: (doc+l1.slice(15,30)).replace(/</g,'').slice(0,13), dob: mrzDate(dobRaw,'dob'), expiry: mrzDate(expRaw,'exp'), sex:l2[7],
+    surname:nm.surname, given:nm.given, score, bad, raw:[l1,l2,l3] };
+}
+// ¿Qué documento es?
+function identifyDoc(m, hints){
+  hints = hints || {};
+  if(hints.chileVisa && (!m || m.kind!=='P')) return hints.entries==='S' ? 'CHL_SINGLE' : 'CHL_MULTI';
+  if(!m) return null;
+  if(m.kind==='P') return 'PASSPORT';
+  if(m.kind==='V'){
+    if(m.issuer==='USA') return 'US_VISA';
+    if(m.issuer==='CAN') return 'CAN_VISA';
+    if(m.issuer==='CHL') return hints.entries==='S' ? 'CHL_SINGLE' : 'CHL_MULTI';
+    return 'OTHER';
+  }
+  if(m.format==='TD1' && m.issuer==='USA' && /^C/.test(m.docCode)) return 'GREEN_CARD';
+  if(m.kind==='I' || m.kind==='A' || m.kind==='C') return m.issuer==='USA' ? 'GREEN_CARD' : 'OTHER';
+  return 'OTHER';
+}
+
+/* ---------- OCR ---------- */
+let ocrWorker = null;
+async function getWorker(){
+  if(ocrWorker) return ocrWorker;
+  setProg('Cargando lector de documentos (solo la primera vez)…');
+  ocrWorker = await Tesseract.createWorker('eng', 1, { logger: m => { if(m.status==='recognizing text') setProg('Leyendo… ' + Math.round(m.progress*100) + '%'); } });
+  await ocrWorker.setParameters({ tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<', tessedit_pageseg_mode:'6', preserve_interword_spaces:'0' });
+  return ocrWorker;
+}
+function setProg(t){ const e=document.getElementById('scan-progress'); if(e) e.textContent=t; }
+function loadImg(src){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=src; }); }
+// recorte + escala de grises + contraste; rot en grados
+function prep(img, opt){
+  const {top=0, bottom=1, rot=0, w=1800, bin=false} = opt;
+  const sw = img.width, sh = img.height*(bottom-top), sy = img.height*top;
+  const scale = Math.min(3, w/sw);
+  const c = document.createElement('canvas'); const ctx = c.getContext('2d');
+  const W = Math.round(sw*scale), H = Math.round(sh*scale);
+  if(rot===90||rot===270){ c.width=H; c.height=W; } else { c.width=W; c.height=H; }
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
+  ctx.translate(c.width/2,c.height/2); ctx.rotate(rot*Math.PI/180);
+  ctx.drawImage(img, 0, sy, sw, sh, -W/2, -H/2, W, H);
+  const d = ctx.getImageData(0,0,c.width,c.height), p = d.data;
+  // escala de grises con estiramiento de contraste; 'bin' = blanco y negro más duro
+  let lo=255, hi=0; for(let i=0;i<p.length;i+=16){ const g=0.299*p[i]+0.587*p[i+1]+0.114*p[i+2]; if(g<lo)lo=g; if(g>hi)hi=g; }
+  const rng = Math.max(1, hi-lo);
+  for(let i=0;i<p.length;i+=4){ let g = (0.299*p[i]+0.587*p[i+1]+0.114*p[i+2]-lo)*255/rng;
+    if(bin) g = g<120?0:255; p[i]=p[i+1]=p[i+2]=Math.max(0,Math.min(255,g)); }
+  ctx.putImageData(d,0,0);
+  return c;
+}
+async function readMRZ(dataUrl, cropped){
+  const img = await loadImg(dataUrl);
+  const w = await getWorker();
+  const tries = cropped
+    ? [ {}, {bin:true}, {top:0.45}, {top:0.45,bin:true}, {rot:180}, {rot:90}, {rot:270} ]
+    : [ {top:0.5}, {top:0.5,bin:true}, {}, {bin:true}, {bottom:0.5,rot:180}, {rot:90}, {rot:270} ];
+  let best = null; lastOcrText = '';
+  for(let i=0;i<tries.length;i++){
+    setProg('Buscando líneas MRZ (intento '+(i+1)+' de '+tries.length+')…');
+    const { data } = await w.recognize(prep(img, tries[i]));
+    if(!lastOcrText || (data.text.match(/</g)||[]).length > (lastOcrText.match(/</g)||[]).length) lastOcrText = data.text;
+    const m = parseMRZ(data.text);
+    if(m && (!best || m.score>best.score)) best = m;
+    if(best && best.score===3) break;
+  }
+  return best;
+}
+
+/* ---------- TEXTO COMPLETO: e-Visa chilena y TUM (PDI) ---------- */
+let textWorker = null, lastHints = {};
+async function readText(dataUrl){
+  if(!textWorker){ textWorker = await Tesseract.createWorker('eng', 1, { logger: m => { if(m.status==='recognizing text') setProg('Leyendo textos del documento… ' + Math.round(m.progress*100) + '%'); } }); }
+  const img = await loadImg(dataUrl);
+  const { data } = await textWorker.recognize(prep(img, {w:2200}));
+  return data.text || '';
+}
+function dmy(d,m,y){ return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'); }
+function parseDocText(tx){
+  const T = tx.replace(/[ \t]+/g,' '); const U = T.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const h = {};
+  const D = '(\\d{1,2})\\s*[-./]\\s*(\\d{1,2})\\s*[-./]\\s*(\\d{4})';
+  if(/E-?VISA|PERMISO TRANSITORIO|VISMUL|VISSIM|EVISA\.MINREL|REP\w* DE CHILE[\s\S]{0,80}VISA|VISA[\s\S]{0,80}REP\w* DE CHILE/.test(U)) h.chileVisa = true;
+  if(/MULTIPL|VISMUL|INGRESOS MULT/.test(U)) h.entries = 'M';
+  else if(/VISSIM|UNA ENTRADA|INGRESO SIMPLE|\bSIMPLE\b|\bSINGLE\b/.test(U)) h.entries = 'S';
+  let m;
+  if((m = U.match(/(\d{1,3})\s*(?:DIAS|DAYS)\s*(?:DESDE|FROM)/))) h.stayDays = m[1];
+  else if((m = U.match(/PERMAN\w*\W{0,3}(\d{1,3})\b/))) h.stayDays = m[1];
+  if((m = U.match(new RegExp('(?:HASTA EL|UNTIL)\\s*'+D)))) h.entryUntil = dmy(m[1],m[2],m[3]);
+  if((m = U.match(new RegExp('CONTRO\\w*\\W{0,3}'+D)))) h.entryDate = dmy(m[1],m[2],m[3]);
+  if((m = U.match(new RegExp('EXPIRA\\w*\\W{0,3}'+D)))) h.stayUntil = dmy(m[1],m[2],m[3]);
+  if((m = U.match(/(?:NUMERO|NUMBER)\W{0,3}([A-Z0-9]{6,12})/))) h.passport = m[1];
+  if((m = U.match(/PATERNO\W{0,3}([A-Z ]{2,30})/))) h.surname = m[1].trim();
+  if((m = U.match(/NOMBRES\W{0,3}([A-Z ]{2,40})/))) h.given = m[1].trim();
+  if((m = U.match(new RegExp('NACIM\\w*\\W{0,3}'+D)))) h.dob = dmy(m[1],m[2],m[3]);
+  if(/UNITED STATES OF AMERICA|U\.?S\.? VISA|DEPARTMENT OF STATE/.test(U) && /VISA/.test(U)) h.usVisa = true;
+  if((m = U.match(/\b(B1\/B2|B-1\/B-2|C1\/D|B1|B2|C1|C2|C3|F1|J1|H1B|L1|O1|E2)\b/))) h.category = m[1].replace(/-/g,'');
+  if(/PERMANENT RESIDENT|RESIDENT ALIEN/.test(U)) h.greenCard = true;
+  return h;
+}
+
+/* ---------- ESCANEO ---------- */
+/* ---------- CONSULTA RÁPIDA: cualquier pasaporte, sin lista, no se guarda nada ---------- */
+let quickMode = false;
+function openQuick(){
+  openScan(null); quickMode = true; document.getElementById('btn-manual').classList.add('hidden');
+  document.getElementById('scan-title').textContent = '🔎 Consulta rápida de pasaporte';
+  document.getElementById('scan-for').innerHTML = 'Escanea cualquier pasaporte, esté o no en la lista. Según la nacionalidad te digo qué necesita para entrar a Chile y hacer el viaje con 2 entradas. <b>No se guarda nada.</b>';
+  document.getElementById('scan-result').innerHTML = quickManualHtml('');
+  fillCountryList();
+}
+function fillCountryList(){
+  const dl = document.getElementById('country-list'); if(dl.options.length) return;
+  const names = Array.from(new Set(Object.values(COUNTRIES.names))).sort((a,b)=>a.localeCompare(b));
+  dl.innerHTML = names.map(n=>'<option value="'+escapeHtml(n)+'">').join('');
+}
+function quickManualHtml(val){
+  return '<label class="f">¿No se puede escanear? Escribe la nacionalidad del pasaporte</label>' +
+    '<input type="text" id="q-nat" list="country-list" placeholder="ej. China, India, Philippines…" value="'+escapeHtml(val)+'" oninput="quickByName()">' +
+    '<div id="q-need"></div>';
+}
+function quickByName(){
+  const v = document.getElementById('q-nat').value.trim();
+  const a3 = natToA3(v);
+  document.getElementById('q-need').innerHTML = !v ? '' : (a3 ? visaNeedHtml(a3).replace('<b>Siguiente paso:</b> escanear la visa que presente.','') : '<div class="muted" style="margin-top:6px">Sigue escribiendo o elige de la lista…</div>');
+}
+function showQuickResult(m){
+  document.getElementById('scan-input-box').classList.remove('hidden');
+  let h = '<div class="thumbs"><img src="'+lastPhoto+'" onclick="openZoom(lastPhoto)"></div><button class="btn sm sec" style="margin-top:6px" onclick="openZoom(lastPhoto)">🔍 Ver foto con zoom</button>';
+  const type = identifyDoc(m);
+  if(!m){
+    h += '<div class="alert">No pude leer las líneas &lt;&lt;&lt;. Prueba otra foto marcando solo esas 2 líneas, o escribe la nacionalidad abajo.</div>' + quickManualHtml('');
+  } else if(type!=='PASSPORT'){
+    h += '<div class="alert">Esto parece una <b>'+escapeHtml(DOC_TYPES[type]||'visa')+'</b>, no un pasaporte. Para la consulta escanea la página del pasaporte con las 2 líneas de &lt;&lt;&lt;.</div>' + quickManualHtml('');
+  } else {
+    const end = trip.end || '';
+    let exp = '';
+    if(m.expiry){
+      const lim = end || ymd(new Date());
+      if(m.expiry < lim) exp = '<div class="alert" style="background:var(--fail-bg);border-color:#f3b4ad;color:#8e2117">❌ El pasaporte vence el '+fmtDate(m.expiry)+(end?', antes del término del crucero':' (ya vencido)')+'.</div>';
+      else if(m.expiry < addMonths(lim,6)) exp = '<div class="alert">⚠️ El pasaporte vence el '+fmtDate(m.expiry)+' (menos de 6 meses).</div>';
+    }
+    h += '<div class="info"><b>'+escapeHtml(m.surname)+', '+escapeHtml(m.given)+'</b><br>Nacionalidad: <b>'+escapeHtml(natName(m.nat))+'</b> · Pasaporte N° '+escapeHtml(m.number)+' · Vence '+fmtDate(m.expiry) +
+      (m.bad.length ? '<br>⚠️ Revisar con zoom: '+m.bad.join(', ')+' (no cuadró el dígito verificador)' : '') + '</div>' +
+      exp + visaNeedHtml(m.nat, m.expiry).replace('<b>Siguiente paso:</b> escanear la visa que presente.','<b>Siguiente paso:</b> pedirle la visa o el documento que la reemplace.') +
+      '<details style="margin-top:6px"><summary class="muted">¿La nacionalidad leída está mal? Corregirla</summary>' + quickManualHtml(natName(m.nat)) + '</details>';
+  }
+  document.getElementById('scan-result').innerHTML = h;
+}
+
+function openScan(key){
+  quickMode = false; lastHints = {};
+  modalOpen = true; scanForKey = key; lastScan=null; lastPhoto=null;
+  const p = key ? paxDb[key] : null;
+  document.getElementById('scan-title').textContent = p ? 'Escanear documento de ' + p.first + ' ' + p.surname : 'Escanear documento';
+  document.getElementById('scan-for').innerHTML = p ? 'Suite ' + escapeHtml(p.suite) + ' · ' + escapeHtml(natName(p.nat3)) + (needsVisa(p.nat3) ? ' · <b>requiere visa</b>' : '') : 'La app identifica sola al pasajero y el tipo de documento.';
+  document.getElementById('scan-result').innerHTML=''; setProg('');
+  document.getElementById('scan-input-box').classList.remove('hidden');
+  document.getElementById('btn-manual').classList.remove('hidden');
+  document.getElementById('m-scan').style.display='flex';
+  fillCountryList();
+}
+function manualEntry(){ lastHints={}; lastScan=null; lastPhoto=null; lastOcrText=''; fillCountryList(); document.getElementById('scan-input-box').classList.add('hidden'); showScanResult(null); }
+function resetHints(){ lastHints = {}; }
+function closeScan(){ if(cropper){ cropper.destroy(); cropper=null; } document.getElementById('crop-box').classList.add('hidden'); document.getElementById('m-scan').style.display='none'; modalOpen=false; quickMode=false; if(voyage) render(); }
+function closeModal(id){ document.getElementById(id).style.display='none'; modalOpen=false; render(); }
+
+/* Paso 1: foto → recortador (zoom + recuadro). Paso 2: leer solo la zona elegida. */
+let cropper = null, zoomer = null, rawPhotoUrl = null;
+async function onScanPhoto(inp){
+  const f = inp.files[0]; inp.value=''; if(!f) return;
+  try{
+    setProg('Preparando foto…');
+    rawPhotoUrl = await compressImage(f, 3000, 0.92); // alta resolución para poder hacer zoom y leer
+    setProg('');
+    document.getElementById('scan-input-box').classList.add('hidden');
+    document.getElementById('scan-result').innerHTML = '';
+    document.getElementById('crop-box').classList.remove('hidden');
+    const img = document.getElementById('crop-img');
+    if(cropper){ cropper.destroy(); cropper=null; }
+    img.onload = ()=>{
+      cropper = new Cropper(img, { viewMode:1, dragMode:'move', autoCropArea:0.85, responsive:true, background:false,
+        toggleDragModeOnDblclick:false, zoomOnWheel:true, wheelZoomRatio:0.15 });
+    };
+    img.src = rawPhotoUrl;
+  }catch(err){ console.error(err); setProg('Error al abrir la foto: ' + err.message); }
+}
+function cropZoom(r){ if(cropper) cropper.zoom(r); }
+function cropRotate(d){ if(cropper) cropper.rotate(d); }
+function cropAll(){ if(!cropper) return; const c = cropper.getCanvasData(); cropper.setCropBoxData({left:c.left, top:c.top, width:c.width, height:c.height}); }
+function cancelCrop(){
+  if(cropper){ cropper.destroy(); cropper=null; }
+  document.getElementById('crop-box').classList.add('hidden');
+  document.getElementById('scan-input-box').classList.remove('hidden');
+}
+async function confirmCrop(){
+  if(!cropper) return;
+  const canvas = cropper.getCroppedCanvas({ maxWidth:2600, maxHeight:2600, fillColor:'#fff', imageSmoothingQuality:'high' });
+  cropper.destroy(); cropper=null;
+  document.getElementById('crop-box').classList.add('hidden');
+  document.getElementById('scan-input-box').classList.remove('hidden');
+  try{
+    const hi = canvas.toDataURL('image/jpeg', 0.92);
+    // foto que se guarda: la foto completa (incluye la TUM si está al lado), comprimida
+    const keep = rawPhotoUrl || hi;
+    lastPhoto = await shrinkDataUrl(keep, 1600, 0.75);
+    if(lastPhoto.length > 900000) lastPhoto = await shrinkDataUrl(keep, 1300, 0.6);
+    let m = await readMRZ(hi, true);
+    lastHints = {};
+    try{ lastHints = parseDocText(await readText(rawPhotoUrl || hi)); }catch(e){ console.warn(e); }
+    if(!m && (lastHints.passport || lastHints.dob)) m = null;
+    lastScan = m; setProg('');
+    if(quickMode){ showQuickResult(m); return; }
+    document.getElementById('scan-input-box').classList.add('hidden');
+    showScanResult(m);
+  }catch(err){ console.error(err); setProg('Error al leer: ' + err.message); }
+}
+async function shrinkDataUrl(src, maxSide, q){
+  const img = await loadImg(src);
+  const s = Math.min(1, maxSide/Math.max(img.width,img.height));
+  const c = document.createElement('canvas'); c.width=Math.round(img.width*s); c.height=Math.round(img.height*s);
+  const x = c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg', q);
+}
+/* Visor con zoom para leer números a ojo */
+function openZoom(src){
+  const m = document.getElementById('m-zoom'); m.style.display='flex';
+  const img = document.getElementById('zoom-img');
+  if(zoomer){ zoomer.destroy(); zoomer=null; }
+  img.onload = ()=>{ zoomer = new Cropper(img, { viewMode:0, dragMode:'move', autoCrop:false, background:false, guides:false, center:false,
+    highlight:false, cropBoxMovable:false, cropBoxResizable:false, toggleDragModeOnDblclick:false, wheelZoomRatio:0.15 }); };
+  img.src = src;
+}
+function zoomBy(r){ if(zoomer) zoomer.zoom(r); }
+function zoomRot(d){ if(zoomer) zoomer.rotate(d); }
+function zoomReset(){ if(zoomer) zoomer.reset(); }
+function closeZoom(){ if(zoomer){ zoomer.destroy(); zoomer=null; } document.getElementById('m-zoom').style.display='none'; }
+
+function matchPax(m){
+  const list = Object.entries(paxDb).filter(([k,p])=>!p.removed);
+  const nnum = s => String(s||'').toUpperCase().replace(/O/g,'0').replace(/[^A-Z0-9]/g,'');
+  if(m.number){ const hit = list.filter(([k,p])=> p.passport && nnum(p.passport)===nnum(m.number)); if(hit.length===1) return {key:hit[0][0], how:'número de pasaporte'}; }
+  const letters = s => normKey(s).replace(/[0-9]/g,'');
+  const simSur = (a,b)=>{ a=letters(a); b=letters(b); return a && b && (a===b || a.startsWith(b.slice(0,4)) || b.startsWith(a.slice(0,4))); };
+  if(m.dob){
+    const byDob = list.filter(([k,p])=>p.dob===m.dob);
+    const both = byDob.filter(([k,p])=>simSur(p.surname, m.surname));
+    if(both.length===1) return {key:both[0][0], how:'fecha de nacimiento + apellido'};
+    if(byDob.length===1) return {key:byDob[0][0], how:'fecha de nacimiento (revisar nombre)'};
+  }
+  const byName = list.filter(([k,p])=>simSur(p.surname,m.surname) && letters(p.first).slice(0,3)===letters(m.given).slice(0,3));
+  if(byName.length===1) return {key:byName[0][0], how:'nombre (revisar)'};
+  return null;
+}
+
+function showScanResult(m){
+  const box = document.getElementById('scan-result');
+  const H = lastHints || {};
+  let docType = identifyDoc(m, H);
+  if(!docType && H.usVisa) docType = 'US_VISA';
+  if(!docType && H.greenCard) docType = 'GREEN_CARD';
+  let target = scanForKey, how = scanForKey ? 'seleccionado por el staff' : '';
+  if(m && !target){ const r = matchPax(m); if(r){ target=r.key; how=r.how; } }
+  if(!target && (H.passport || H.dob)){ const r = matchPax({number:H.passport, dob:H.dob, surname:H.surname||'', given:H.given||''}); if(r){ target=r.key; how=r.how+' (TUM)'; } }
+  // con la e-Visa chilena, el MRZ trae el N° de pasaporte y la fecha "ingresar hasta"
+  if(m && (docType==='CHL_MULTI'||docType==='CHL_SINGLE') && H.entryUntil && !m.expiry) m.expiry = H.entryUntil;
+  const p = target ? paxDb[target] : null;
+  let h = '<hr class="sep">';
+  if(lastPhoto) h += '<div class="thumbs"><img src="'+lastPhoto+'" onclick="openZoom(lastPhoto)" title="Ver con zoom"></div>' +
+       '<button class="btn sm sec" style="margin-top:6px" onclick="openZoom(lastPhoto)">🔍 Ver foto con zoom para leer los números</button>';
+  if(!m && lastPhoto && docType){
+    h += '<div class="info"><b>Documento detectado por el texto:</b> '+escapeHtml(DOC_TYPES[docType]||docType)+'. Las líneas &lt;&lt;&lt; no se leyeron completas: revisa los datos con 🔍.</div>';
+  } else if(!m && !lastPhoto){
+    h += '<div class="info">Ingreso manual: elige el pasajero y el documento, y completa los datos mirando el documento físico.</div>';
+    docType = '';
+  } else if(!m){
+    h += '<div class="alert"><b>No pude leer los datos automáticamente.</b> La foto NO queda registrada hasta que completes: <b>pasajero, tipo de documento y vencimiento</b> (abre la foto con 🔍 para leerlos). O toma otra foto marcando solo las 2 líneas de &lt;&lt;&lt;.' +
+      (lastOcrText ? '<details style="margin-top:6px"><summary>Texto que alcancé a leer</summary><div class="mono">'+escapeHtml(lastOcrText)+'</div></details>' : '') + '</div>';
+    docType = '';
+  } else {
+    h += '<div class="info"><b>Documento detectado:</b> ' + (docType==='PASSPORT'?'Pasaporte':DOC_TYPES[docType]) + ' · emitido por ' + escapeHtml(natName(m.issuer)) +
+      '<br>' + escapeHtml(m.surname) + ', ' + escapeHtml(m.given) + ' · Nac. ' + fmtDate(m.dob) + ' · Nacionalidad ' + escapeHtml(natName(m.nat)) +
+      '<br>N° ' + escapeHtml(m.number) + ' · Vence ' + fmtDate(m.expiry) +
+      (m.bad.length ? '<br>⚠️ Revisar a mano: ' + m.bad.join(', ') + ' (no cuadró el dígito verificador)' : '<br>✓ Datos verificados con dígitos de control') + '</div>';
+    if(docType==='PASSPORT') h += visaNeedHtml(m.nat, m.expiry);
+  }
+  const hl = [];
+  if(H.entries) hl.push('Entradas: <b>'+(H.entries==='M'?'MÚLTIPLE':'UNA SOLA')+'</b>');
+  if(H.stayDays) hl.push('Estadía: <b>'+H.stayDays+' días</b> desde la llegada');
+  if(H.entryUntil) hl.push('Ingresar a Chile hasta: <b>'+fmtDate(H.entryUntil)+'</b>');
+  if(H.entryDate) hl.push('TUM – entrada a Chile: <b>'+fmtDate(H.entryDate)+'</b>');
+  if(H.stayUntil) hl.push('TUM – puede estar hasta: <b>'+fmtDate(H.stayUntil)+'</b>');
+  if(H.category) hl.push('Categoría: <b>'+escapeHtml(H.category)+'</b>');
+  if(hl.length) h += '<div class="info"><b>Leído del documento:</b><br>'+hl.join('<br>')+'</div>';
+  // selección de pasajero
+  const opts = Object.entries(paxDb).filter(([k,x])=>!x.removed).sort((a,b)=>(a[1].surname+a[1].first).localeCompare(b[1].surname+b[1].first))
+    .map(([k,x])=>'<option value="'+k+'"'+(k===target?' selected':'')+'>'+escapeHtml(x.surname+', '+x.first+' · Suite '+x.suite+' · '+natName(x.nat3))+'</option>').join('');
+  h += '<label class="f">Pasajero '+(how?'<span style="font-weight:400">(identificado por '+escapeHtml(how)+')</span>':'')+'</label>';
+  h += '<select id="sc-pax"><option value="">— No identificado: elegir o agregar —</option>'+opts+'<option value="__new">➕ Agregar como pasajero nuevo</option></select>';
+  h += '<label class="f">Tipo de documento</label><select id="sc-type" onchange="toggleDocFields()">' + (docType ? '' : '<option value="" selected>— Elegir qué documento es —</option>') +
+    '<option value="PASSPORT"'+(docType==='PASSPORT'?' selected':'')+'>Pasaporte</option>' +
+    Object.entries(DOC_TYPES).map(([k,v])=>'<option value="'+k+'"'+(k===docType?' selected':'')+'>'+v+'</option>').join('') + '</select>';
+  h += '<div class="grid2">' +
+    '<div><label class="f">N° documento</label><input type="text" id="sc-num" value="'+escapeHtml(m?m.number:'')+'"></div>' +
+    '<div><label class="f" id="lbl-exp">Vencimiento</label><input type="date" id="sc-exp" value="'+(m?m.expiry:'')+'"></div>' +
+    '<div class="pp-only"><label class="f">Nacionalidad (pasaporte)</label><input type="text" id="sc-nat" list="country-list" value="'+escapeHtml(m?natName(m.nat):'')+'"></div>' +
+    '<div class="pp-only"><label class="f">Fecha de nacimiento</label><input type="date" id="sc-dob" value="'+(m?m.dob:'')+'"></div>' +
+    '</div>';
+  h += '<div id="doc-extra" class="grid2">' +
+    '<div class="f-cat"><label class="f">Categoría de la visa (ej. B1/B2)</label><input type="text" id="sc-cat" placeholder="B1/B2" value="'+escapeHtml(H.category||'')+'"></div>' +
+    '<div class="f-chl"><label class="f">Entradas</label><select id="sc-entries"><option value="M">Múltiple / doble</option><option value="S">Una sola entrada</option></select></div>' +
+    '<div class="f-chl"><label class="f">Días de estadía permitidos</label><input type="number" id="sc-days" placeholder="ej. 90" value="'+(H.stayDays||'')+'"></div>' +
+    '<div class="f-entry"><label class="f">Fecha de entrada a Chile (TUM / timbre PDI)</label><input type="date" id="sc-entry" value="'+(H.entryDate||'')+'"></div>' +
+    '<div class="f-entry"><label class="f">Puede estar hasta (Fecha Expiración TUM)</label><input type="date" id="sc-until" value="'+(H.stayUntil||'')+'"></div>' +
+    '</div>';
+  h += '<label class="f">Notas</label><input type="text" id="sc-notes" placeholder="opcional">';
+  h += '<div class="row" style="margin-top:12px"><button class="btn" onclick="saveScan()">💾 Guardar y verificar</button><label class="btn sec" style="display:inline-block">📷 Otra foto<input type="file" accept="image/*" capture="environment" class="hidden" onchange="onScanPhoto(this)"></label></div>';
+  box.innerHTML = h;
+  toggleDocFields();
+  if(H.entries && document.getElementById('sc-entries')) document.getElementById('sc-entries').value = H.entries;
+  if(!document.getElementById('sc-exp').value && H.entryUntil && (docType==='CHL_MULTI'||docType==='CHL_SINGLE')) document.getElementById('sc-exp').value = H.entryUntil;
+}
+function toggleDocFields(){
+  const t = document.getElementById('sc-type').value || 'PASSPORT';
+  document.querySelectorAll('.pp-only').forEach(e=>e.classList.toggle('hidden', t!=='PASSPORT'));
+  document.getElementById('doc-extra').classList.toggle('hidden', t==='PASSPORT');
+  document.querySelectorAll('.f-cat').forEach(e=>e.classList.toggle('hidden', !(t==='US_VISA'||t==='CAN_VISA')));
+  document.querySelectorAll('.f-chl').forEach(e=>e.classList.toggle('hidden', !(t==='CHL_MULTI'||t==='CHL_SINGLE')));
+  document.getElementById('lbl-exp').textContent = (t==='CHL_MULTI'||t==='CHL_SINGLE') ? 'Válida hasta (fecha límite para entrar)' : 'Vencimiento';
+  if(t==='CHL_SINGLE') document.getElementById('sc-entries').value='S';
+  if(t==='CHL_MULTI') document.getElementById('sc-entries').value='M';
+}
+
+async function saveScan(){
+  let key = document.getElementById('sc-pax').value;
+  const type = document.getElementById('sc-type').value;
+  const g = id => document.getElementById(id).value.trim();
+  if(!key){ alert('Elige el pasajero o agrégalo como nuevo.'); return; }
+  if(!type){ alert('Elige qué documento es (pasaporte, visa chilena, visa EE.UU., etc.).'); return; }
+  if(type==='PASSPORT' && !g('sc-nat')){ alert('Completa la nacionalidad del pasaporte (ábrelo con 🔍 si no se lee).'); return; }
+  if(type!=='PASSPORT' && type!=='OTHER' && type!=='CHL_SINGLE' && !g('sc-exp')){ alert('Completa la fecha de vencimiento / validez del documento (ábrelo con 🔍 si no se lee).'); return; }
+  if(type==='PASSPORT' && g('sc-nat') && !natToA3(g('sc-nat'))){ alert('No reconozco la nacionalidad "'+g('sc-nat')+'". Elígela de la lista.'); return; }
+  const m = lastScan || {};
+  const upd = {};
+  if(key==='__new'){
+    if(!m.surname && !g('sc-num')){ alert('Para agregar un pasajero nuevo escanea primero su pasaporte.'); return; }
+    key = paxKey(m.surname||'SIN-NOMBRE', m.given||'', m.dob||g('sc-dob'));
+    Object.assign(upd, { ['pax/'+key+'/surname']:m.surname||'', ['pax/'+key+'/first']:m.given||'', ['pax/'+key+'/dob']:m.dob||g('sc-dob'),
+      ['pax/'+key+'/passport']:g('sc-num'), ['pax/'+key+'/natTxt']:g('sc-nat'), ['pax/'+key+'/nat3']:natToA3(g('sc-nat'))||m.nat||'',
+      ['pax/'+key+'/suite']:'', ['pax/'+key+'/manual']:true, ['pax/'+key+'/change']:'Agregado en terreno (no venía en la Guest List)' });
+  }
+  const base = 'pax/'+key+'/scan/';
+  if(type==='PASSPORT'){
+    Object.assign(upd, { [base+'passport']: { number:g('sc-num').toUpperCase(), expiry:g('sc-exp'), nat3:natToA3(g('sc-nat'))||m.nat||'', natTxt:g('sc-nat'),
+      dob:g('sc-dob'), surname:m.surname||'', given:m.given||'', mrzOk: !!(lastScan && !lastScan.bad.length), notes:g('sc-notes'), staff:staffName, ts:nowStr() } });
+    if(lastPhoto) upd['photos/'+key+'/passport'] = {data:lastPhoto, ts:nowStr(), staff:staffName};
+  } else {
+    Object.assign(upd, { [base+'doc']: { type, number:g('sc-num').toUpperCase(), expiry:g('sc-exp'), category:g('sc-cat').toUpperCase(),
+      entries: (type==='CHL_SINGLE')?'S':(type==='CHL_MULTI'?g('sc-entries'):''), stayDays:g('sc-days'), entryDate:g('sc-entry'), stayUntil:g('sc-until'),
+      issuer: m.issuer||'', mrzOk: !!((lastScan && !lastScan.bad.filter(b=>b!=='número').length) || (lastHints && (lastHints.chileVisa || lastHints.stayUntil))), notes:g('sc-notes'), staff:staffName, ts:nowStr() } });
+    if(type==='CHL_MULTI' && g('sc-entries')==='S') upd[base+'doc'].type='CHL_SINGLE';
+    if(lastPhoto) upd['photos/'+key+'/doc'] = {data:lastPhoto, ts:nowStr(), staff:staffName};
+  }
+  try{ await ref.update(upd); }catch(e){ alert('No se pudo guardar. Revisa la conexión.'); return; }
+  // recalcular este pasajero
+  const snap = await ref.child('pax/'+key).once('value');
+  const p = snap.val(); const res = evaluate(p, trip);
+  await ref.child('pax/'+key+'/result').set(res);
+  showVerdict(key, p, res, type);
+}
+function showVerdict(key, p, res, type){
+  document.getElementById('scan-input-box').classList.add('hidden');
+  const needDoc = needsVisa(effNat(p)) && !(p.scan&&p.scan.doc);
+  document.getElementById('scan-result').innerHTML =
+    (type==='PASSPORT' ? '<div class="muted" style="margin-top:8px"><b>Paso 1 ✔ Pasaporte guardado.</b>'+(needDoc?' Paso 2: su visa.':'')+'</div>' + visaNeedHtml(effNat(p), p.scan&&p.scan.passport&&p.scan.passport.expiry) : '') +
+    verdictHtml(p,res) +
+    '<div class="row">' +
+    (needDoc ? '<button class="btn" onclick="nextDoc(\''+key+'\')">📷 Paso 2: escanear su visa</button>' : '') +
+    '<button class="btn sec" onclick="openScan(null)">Escanear otro pasajero</button>' +
+    '<button class="btn sec" onclick="closeScan()">Listo</button></div>';
+}
+function nextDoc(key){ openScan(key); }
+
+/* ---------- PLAZOS: Cuadro de visas resumido 2025, consulado.gob.cl ----------
+   Países con visa: días máximos de estadía con visa simple / múltiple ('-' = el cuadro no ofrece visa múltiple).
+   Países sin visa: 90 días de Permanencia Transitoria, salvo los indicados en FREE_DAYS. */
+const VISA_DAYS = {};
+'AFG 30 60;AGO 30 90;XXA 30 90;XXB 30 90;XXC 30 90;SAU 30 90;DZA 90 90;ARM 21 90;AZE 30 90;BHR 30 30;BGD 90 90;BLR 30 90;BEN 30 60;BTN 30 90;BWA 90 90;BRN 90 90;BFA 30 90;BDI 30 90;CPV 30 90;KHM 30 30;CMR 30 60;QAT 30 30;TCD 30 90;CHN 90 90;COD 90 90;COG 30 60;PRK 90 90;CIV 90 -;CUB 30 30;DJI 30 -;DMA 90 90;EGY 30 30;ERI 30 90;SWZ 90 90;ETH 30 60;PHL 60 90;GAB 90 90;GMB 30 -;GHA 90 90;GIN 60 60;GNB 30 -;GNQ 30 60;HTI 30 -;IND 90 90;IRQ 30 -;IRN 30 90;COM 30 -;MHL 90 90;SLB 30 -;JOR 90 90;KAZ 30 90;KEN 90 90;KGZ 90 90;KIR 30 90;XKX 90 90;KWT 30 30;LAO 30 -;LSO 90 90;LBN 30 90;LBR 30 60;LBY 90 -;MDG 30 60;MWI 90 90;MDV 30 90;MLI 30 60;MAR 90 90;MRT 90 90;FSM 30 60;MOZ 30 90;MMR 30 90;NAM 90 -;NRU 30 -;NPL 90 90;NER 30 -;NGA 30 60;OMN 30 60;PAK 30 90;PLW 90 90;PSE 90 90;PNG 60 60;CAF 30 -;DOM 30 30;RWA 30 90;WSM 30 30;STP 30 60;SEN 30 60;SYC 90 90;SLE 30 -;SYR 90 90;SOM 30 -;LKA 90 90;SDN 90 90;SSD 90 90;TZA 90 90;TJK 30 30;TLS 30 60;TGO 30 -;TUN 90 90;TKM 30 90;TUV 90 90;UGA 90 90;UZB 90 90;VUT 30 30;VEN 90 -;YEM 60 -;ZMB 90 90;ZWE 90 90'.split(';').forEach(x=>{ const [a,s,m]=x.split(' '); VISA_DAYS[a]={s:+s, m: m==='-'?null:+m}; });
+const FREE_DAYS = {BLZ:30, IDN:60, MAC:30, MYS:30, SGP:30};
+function freeDays(nat){ return FREE_DAYS[nat] || 90; }
+function minDate(a,b){ return !a ? b : (!b ? a : (a<b?a:b)); }
+
+/* ---------- QUÉ NECESITA PARA ENTRAR A CHILE (según nacionalidad del pasaporte) ---------- */
+function plazosHtml(lines){ return '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed rgba(0,0,0,.15)"><b>📅 Plazos</b><ul>'+lines.map(l=>'<li>'+l+'</li>').join('')+'</ul></div>'; }
+function visaNeedHtml(nat, ppExp){
+  const start = trip.start || '', end = trip.end || '';
+  if(!nat) return '<div class="need need-unk"><h4>❓ Nacionalidad no reconocida</h4>No pude determinar la nacionalidad. Revisa el pasaporte con zoom y escríbela en el campo "Nacionalidad".</div>';
+  const name = escapeHtml(natName(nat));
+  if(nat==='XKX') return '<div class="need need-req"><h4>⚠️ Kosovo</h4>Chile no reconoce el pasaporte de Kosovo. Consultar con Silversea antes del embarque.</div>';
+  if(!needsVisa(nat)){
+    const d = freeDays(nat); const L = [];
+    L.push('<b>Fecha máxima para entrar:</b> no tiene fecha límite de visa; solo necesita el pasaporte vigente' + (ppExp ? ' (vence el <b>'+fmtDate(ppExp)+'</b>)' : '') + '.');
+    L.push('<b>Plazo máximo de estadía:</b> <b>'+d+' días</b> desde cada entrada (Permanencia Transitoria que otorga la PDI). Nunca más allá del vencimiento del pasaporte.');
+    if(start){ const lim = minDate(addDays(start,d), ppExp); L.push('Si entra el '+fmtDate(start)+', puede estar en Chile hasta el <b>'+fmtDate(lim)+'</b>.' + (end && lim < end ? ' ⚠️ <b>No alcanza hasta el fin del crucero ('+fmtDate(end)+')</b>.' : '')); }
+    if(d<90) L.push('⚠️ '+name+' tiene un plazo más corto que el habitual (90 días).');
+    L.push('Al reingresar desde King George, la PDI normalmente le otorga un nuevo permiso de estadía.');
+    return '<div class="need need-free"><h4>🟢 '+name+': NO necesita visa para Chile</h4>Entra con su pasaporte vigente, también al volver de King George. No hay que escanear visa.' + plazosHtml(L) + '</div>';
+  }
+  const alts = [];
+  const ex = EXEMPT_DOCS[nat] || [];
+  if(ex.includes('US_VISA')) alts.push('<b>Visa de EE.UU.</b> vigente (cualquier categoría <b>excepto C</b> o tránsito) con <b>6+ meses</b> de vigencia');
+  if(ex.includes('CAN_VISA')) alts.push('<b>Visa de Canadá</b> vigente (no de tránsito) con <b>6+ meses</b> de vigencia');
+  if(ex.includes('GREEN_CARD')) alts.push('<b>Green Card</b> (residencia permanente EE.UU.) con <b>6+ meses</b> de vigencia');
+  if(PA_RES.has(nat)) alts.push('<b>Residencia permanente</b> en Colombia, México o Perú');
+  return '<div class="need need-req"><h4>🛂 '+name+': NECESITA VISA para entrar a Chile</h4>' +
+    'Debe tener <b>visa chilena de turismo de ENTRADA MÚLTIPLE</b> (doble entrada), porque sale a King George y vuelve a entrar a Chile. ' +
+    '<b>Una visa de una sola entrada NO sirve.</b> Revisar también que los días de estadía alcancen hasta el fin del crucero.' +
+    (alts.length ? '<br><br>En vez de la visa chilena, también puede presentar:<ul><li>'+alts.join('</li><li>')+'</li></ul>' : '') +
+    plazosHtml(reqPlazos(nat, name, ex, ppExp)) +
+    '<div style="margin-top:8px"><b>Siguiente paso:</b> escanear la visa que presente.</div></div>';
+}
+
+function reqPlazos(nat, name, ex, ppExp){
+  const V = VISA_DAYS[nat] || {}; const L = [];
+  L.push('<b>Vigencia de la visa (fecha máxima):</b> la que indica la visa chilena. Dentro de ese plazo tiene que <b>entrar, volver de King George y salir de Chile</b>. Si la vigencia termina antes del fin del crucero, no sirve aunque le queden días de estadía.');
+  L.push('<b>Los días de estadía se cuentan desde cada entrada</b> (no desde que se emitió la visa). La PDI los fija al entrar y quedan en la TUM / timbre.');
+  if(V.m) L.push('<b>Plazo máximo de estadía:</b> el que indica su visa. Para '+name+' la visa múltiple da <b>hasta '+V.m+' días</b> (la simple, '+V.s+' días).');
+  else L.push('<b>Plazo máximo de estadía:</b> el que indica su visa (simple: hasta '+(V.s||'?')+' días). ⚠️ <b>El cuadro consular no muestra visa múltiple para '+name+'</b>: confirmar con Silversea cómo hará las 2 entradas.');
+  if(ex.length) L.push('Si viaja con '+ex.map(d=>DOC_TYPES[d]).join(' / ')+': debe entrar a Chile <b>al menos 6 meses antes de que venza ese documento</b>; la estadía la fija la PDI al entrar (hasta 90 días).');
+  if(ppExp) L.push('Pasaporte vence el <b>'+fmtDate(ppExp)+'</b>: la estadía nunca puede pasar de esa fecha.');
+  return L;
+}
+
+/* ---------- MOTOR DE VERIFICACIÓN ---------- */
+function effNat(p){ return (p.scan && p.scan.passport && p.scan.passport.nat3) || p.nat3 || ''; }
+function evaluate(p, trip){
+  const msgs = []; // [level, text]
+  const add = (l,t)=>msgs.push([l,t]);
+  const end = trip.end || '', start = trip.start || '';
+  const nat = effNat(p);
+  const req = needsVisa(nat);
+  const pp = (p.scan && p.scan.passport) || null;
+  const doc = (p.scan && p.scan.doc) || null;
+  if(!nat) add('warn','Nacionalidad no reconocida: revisar a mano.');
+  if(nat==='XKX') add('warn','Chile no reconoce a Kosovo: revisar con Silversea.');
+  // pasaporte
+  if(pp){
+    if(!pp.number && !pp.nat3) add('warn','Foto del pasaporte guardada sin datos: completar con "Ingresar o corregir datos a mano".');
+    if(p.passport && pp.number && p.passport.replace(/O/g,'0') !== pp.number.replace(/O/g,'0'))
+      add('warn','El pasaporte presentado ('+pp.number+') es distinto al del manifiesto ('+p.passport+'): avisar a Silversea.');
+    if(p.nat3 && pp.nat3 && p.nat3!==pp.nat3) add('warn','Nacionalidad del pasaporte ('+natName(pp.nat3)+') distinta a la del manifiesto ('+natName(p.nat3)+').');
+    if(pp.expiry){
+      if(end && pp.expiry < end) add('fail','Pasaporte vence el '+fmtDate(pp.expiry)+', antes del término del crucero.');
+      else if(end && pp.expiry < addMonths(end,6)) add('warn','Pasaporte vence el '+fmtDate(pp.expiry)+' (menos de 6 meses después del viaje).');
+      else add('ok','Pasaporte vigente hasta '+fmtDate(pp.expiry)+'.');
+    } else add('warn','Falta la fecha de vencimiento del pasaporte.');
+    if(!pp.mrzOk) add('ok','Datos del pasaporte ingresados a mano por '+(pp.staff||'staff')+'.');
+  }
+  if(!req){
+    if(nat){
+      add('ok', natName(nat)+': no requiere visa para Chile. Estadía máxima: '+freeDays(nat)+' días por entrada.');
+      if(start){ const lim = minDate(addDays(start, freeDays(nat)), pp && pp.expiry); if(end && lim < end) add('warn','Con '+freeDays(nat)+' días desde el '+fmtDate(start)+' solo puede estar hasta el '+fmtDate(lim)+', antes del fin del crucero.'); }
+    }
+    return finish(msgs, pp ? null : 'free');
+  }
+  // requiere visa
+  if(!doc){
+    add('pend','Requiere visa de doble entrada para Chile'+(EXEMPT_DOCS[nat]?' (o '+EXEMPT_DOCS[nat].map(d=>DOC_TYPES[d]).join(' / ')+' con 6+ meses de vigencia)':'')+(PA_RES.has(nat)?' (o residencia permanente en Colombia, México o Perú)':'')+'. Falta escanear el documento.');
+    return finish(msgs, 'pend');
+  }
+  const ref6 = doc.entryDate || start || ymd(new Date());
+  const t = doc.type;
+  if(t==='CHL_SINGLE'){ add('fail','Visa chilena de UNA sola entrada: no sirve para salir a King George y volver. Avisar a Silversea de inmediato.'); }
+  else if(t==='CHL_MULTI'){
+    if(!doc.expiry) add('warn','Falta la fecha de vencimiento de la visa chilena.');
+    else if(end && doc.expiry < end) add('fail','La visa chilena vence el '+fmtDate(doc.expiry)+', antes del término del crucero.');
+    else add('ok','Visa chilena múltiple vigente hasta '+fmtDate(doc.expiry)+': cubre la entrada, el regreso de King George y la salida.');
+    if(doc.expiry && doc.entryDate && doc.entryDate > doc.expiry) add('fail','La fecha de entrada ('+fmtDate(doc.entryDate)+') es posterior al vencimiento de la visa.');
+    const V = VISA_DAYS[nat]||{};
+    if(!doc.stayDays && V.m) add('ok','Plazo de estadía: el que indica la visa (para '+natName(nat)+' la múltiple da hasta '+V.m+' días). Anotar los días de la visa para calcularlo.');
+    if(doc.stayUntil){
+      if(end && doc.stayUntil < end) add('warn','Según su TUM puede estar en Chile hasta el '+fmtDate(doc.stayUntil)+', antes del fin del crucero ('+fmtDate(end)+'): debe pedir extensión en '+SERMIG_LINK);
+      else add('ok','Según su TUM puede estar en Chile hasta el '+fmtDate(doc.stayUntil)+'. Alcanza para el crucero.');
+    } else if(doc.entryDate && doc.stayDays){
+      const until = addDays(doc.entryDate, doc.stayDays);
+      if(end && until < end) add('warn','Su estadía permitida termina el '+fmtDate(until)+' ('+doc.stayDays+' días desde '+fmtDate(doc.entryDate)+'), antes del fin del crucero: debe pedir extensión en '+SERMIG_LINK);
+      else add('ok','Plazo máximo de estadía: hasta el '+fmtDate(until)+' ('+doc.stayDays+' días desde el '+fmtDate(doc.entryDate)+'). Alcanza para el crucero.');
+    } else if(doc.stayDays || doc.entryDate) add('warn','Para calcular los días restantes faltan la fecha de entrada o los días permitidos.');
+  }
+  else if(t==='US_VISA' || t==='CAN_VISA' || t==='GREEN_CARD'){
+    const allowed = EXEMPT_DOCS[nat] || [];
+    if(!allowed.includes(t)) add('fail', DOC_TYPES[t]+' no exime a nacionales de '+natName(nat)+'. Necesita visa chilena de doble entrada.');
+    else{
+      const isVisa = (t==='US_VISA'||t==='CAN_VISA');
+      if(isVisa && doc.category && (/^C/.test(doc.category) || /TRANS/.test(doc.category)))
+        add('fail','Visa categoría '+doc.category+' (C / tránsito) no sirve como excepción. Necesita visa chilena de doble entrada.');
+      else if(!doc.expiry) add('warn','Falta la fecha de vencimiento del documento.');
+      else if(doc.expiry < addMonths(ref6,6)) add('fail', DOC_TYPES[t]+' vence el '+fmtDate(doc.expiry)+': necesita al menos 6 meses de vigencia al entrar a Chile ('+fmtDate(ref6)+').');
+      else add('ok', DOC_TYPES[t]+' vigente hasta '+fmtDate(doc.expiry)+': exento de visa chilena, sirve para las dos entradas. Fecha máxima para entrar a Chile: '+fmtDate(addMonths(doc.expiry,-6))+' (6 meses antes del vencimiento). Estadía: la fija la PDI, hasta 90 días.');
+      if(isVisa && !doc.category) add('warn','Indicar la categoría de la visa (no puede ser C ni de tránsito).');
+    }
+  }
+  else if(t==='PA_RES'){
+    if(!PA_RES.has(nat)) add('fail','La residencia en Colombia, México o Perú no exime a nacionales de '+natName(nat)+'.');
+    else if(doc.expiry && end && doc.expiry < end) add('fail','La residencia vence antes del término del crucero.');
+    else add('ok','Residencia permanente en país de la Alianza del Pacífico: exento de visa.');
+  }
+  else add('warn','Documento "otro": revisar a mano si permite entrar dos veces a Chile.');
+  if(!pp) add('warn','Falta escanear el pasaporte.');
+  if(!doc.mrzOk && t!=='CHL_SINGLE') add('ok','Datos del documento ingresados a mano por '+(doc.staff||'staff')+'.');
+  return finish(msgs, null);
+}
+function finish(msgs, forced){
+  let level = 'ok';
+  if(msgs.some(m=>m[0]==='fail')) level='fail';
+  else if(forced==='pend' || msgs.some(m=>m[0]==='pend')) level='pend';
+  else if(msgs.some(m=>m[0]==='warn')) level='warn';
+  else if(forced==='free') level='free';
+  return { level, msgs: msgs.map(m=>({l:m[0], t:m[1]})), ts: nowStr(), staff: staffName };
+}
+async function recomputeAll(){
+  const s = await ref.child('pax').once('value'); const all = s.val()||{};
+  const t = (await ref.child('trip').once('value')).val()||{};
+  const upd = {};
+  for(const [k,p] of Object.entries(all)) upd['pax/'+k+'/result'] = evaluate(p, t);
+  if(Object.keys(upd).length) await ref.update(upd);
+}
+const LV = { ok:['✅ PUEDE VIAJAR','b-ok','v-ok'], warn:['⚠️ REVISAR','b-warn','v-warn'], fail:['❌ NO CUMPLE','b-fail','v-fail'], pend:['⏳ FALTA DOCUMENTO','b-pend','v-pend'], free:['No requiere visa','b-free','v-ok'] };
+const ICON = {ok:'✅',warn:'⚠️',fail:'❌',pend:'⏳'};
+function finalLevel(p){ return (p.override && p.override.level) || (p.result && p.result.level) || (needsVisa(p.nat3)?'pend':'free'); }
+function verdictHtml(p, res){
+  const lv = (p.override && p.override.level) || res.level;
+  return '<div class="verdict '+LV[lv][2]+'"><div class="big">'+LV[lv][0]+'</div>' +
+    '<div><b>'+escapeHtml(p.first+' '+p.surname)+'</b> · Suite '+escapeHtml(p.suite||'—')+' · '+escapeHtml(natName(effNat(p)))+'</div>' +
+    '<ul class="msgs">'+res.msgs.map(m=>'<li>'+(ICON[m.l]||'')+' '+escapeHtml(m.t)+'</li>').join('')+'</ul>' +
+    (p.override ? '<div style="margin-top:6px"><b>Decisión manual:</b> '+escapeHtml(p.override.note||'')+' ('+escapeHtml(p.override.staff)+', '+escapeHtml(p.override.ts)+')</div>' : '') +
+    '</div>';
+}
+
+/* ---------- LISTA ---------- */
+let statFilter = null;
+function render(){
+  const all = Object.entries(paxDb);
+  const active = all.filter(([k,p])=>!p.removed);
+  const req = active.filter(([k,p])=>needsVisa(effNat(p)));
+  const cnt = l => req.filter(([k,p])=>finalLevel(p)===l).length;
+  const stats = [['req','Requieren visa',req.length],['ok','✅ OK',cnt('ok')],['warn','⚠️ Revisar',cnt('warn')],['fail','❌ No cumple',cnt('fail')],['pend','⏳ Sin doc.',cnt('pend')]];
+  document.getElementById('stats').innerHTML = stats.map(s=>'<div class="stat'+(statFilter===s[0]?' sel':'')+'" onclick="setStat(\''+s[0]+'\')"><b>'+s[2]+'</b><span>'+s[1]+'</span></div>').join('');
+  const q = normKey(document.getElementById('search').value);
+  const f = document.getElementById('filter').value;
+  let rows = all.filter(([k,p])=>{
+    const lv = finalLevel(p);
+    if(statFilter && statFilter!=='req'){ if(p.removed || !needsVisa(effNat(p)) || lv!==statFilter) return false; }
+    else if(f==='req' && (!needsVisa(effNat(p)) || p.removed)) return false;
+    else if(f==='issues' && !(lv==='warn'||lv==='fail')) return false;
+    else if(f==='pend' && !(lv==='pend' || (!p.scan && !p.removed))) return false;
+    else if(f==='changes' && !p.change) return false;
+    else if(f==='all' && p.removed) return false;
+    if(q && !normKey(p.surname+p.first+p.suite+p.passport).includes(q)) return false;
+    return true;
+  });
+  const ord = {fail:0,warn:1,pend:2,ok:3,free:4};
+  rows.sort((a,b)=>(ord[finalLevel(a[1])]-ord[finalLevel(b[1])]) || String(a[1].suite).localeCompare(String(b[1].suite)) || a[1].surname.localeCompare(b[1].surname));
+  const list = document.getElementById('list');
+  if(!all.length){ list.innerHTML = '<div class="panel muted">Aún no hay pasajeros. Sube la Expected Guest List en el panel de arriba.</div>'; return; }
+  list.innerHTML = rows.length ? rows.map(([k,p])=>paxCard(k,p)).join('') : '<div class="panel muted">Nada que mostrar con este filtro.</div>';
+}
+function setStat(s){ statFilter = statFilter===s ? null : s; if(s==='req') document.getElementById('filter').value='req'; render(); }
+function paxCard(k,p){
+  const lv = finalLevel(p); const res = p.result || {msgs:[]};
+  const top = res.msgs.filter(m=>m.l!=='ok').slice(0,3);
+  const docs = [];
+  if(p.scan&&p.scan.passport) docs.push('🛂 pasaporte');
+  if(p.scan&&p.scan.doc) docs.push('📄 '+(DOC_TYPES[p.scan.doc.type]||'doc'));
+  return '<div class="pax '+(lv==='free'?'':lv)+(p.removed?' removed':'')+'">' +
+    '<div class="pax-top"><div><div class="pax-name">'+escapeHtml(p.surname+', '+p.first)+'</div>' +
+    '<div class="pax-meta">Suite '+escapeHtml(p.suite||'—')+' · '+escapeHtml(natName(effNat(p)))+' · Pas. '+escapeHtml(p.passport||'—')+(docs.length?' · '+docs.join(' · '):'')+'</div></div>' +
+    '<span class="badge '+LV[lv][1]+'">'+(p.removed?'Fuera de la lista':LV[lv][0])+'</span></div>' +
+    (p.change ? '<div class="pax-meta" style="color:var(--warn)">🔁 '+escapeHtml(p.change)+'</div>' : '') +
+    (top.length ? '<ul class="msgs">'+top.map(m=>'<li>'+ICON[m.l]+' '+escapeHtml(m.t)+'</li>').join('')+'</ul>' : '') +
+    '<div class="pax-actions"><button class="btn sm" onclick="openScan(\''+k+'\')">📷 Escanear</button><button class="btn sm sec" onclick="openPax(\''+k+'\')">Ver detalle</button></div></div>';
+}
+
+/* ---------- DETALLE ---------- */
+async function openPax(k){
+  modalOpen = true;
+  const p = paxDb[k]; const res = p.result || evaluate(p, trip);
+  const b = document.getElementById('pax-modal-body');
+  const sp = p.scan&&p.scan.passport, sd = p.scan&&p.scan.doc;
+  b.innerHTML = '<div class="row" style="justify-content:space-between"><h2>'+escapeHtml(p.first+' '+p.surname)+'</h2><button class="btn sm sec" onclick="closeModal(\'m-pax\')">Cerrar</button></div>' +
+    '<div class="muted">Suite '+escapeHtml(p.suite||'—')+' · Nac. '+fmtDate(p.dob)+' · Manifiesto: '+escapeHtml(p.natTxt||'—')+' · Pas. '+escapeHtml(p.passport||'—')+'</div>' +
+    verdictHtml(p,res) + (needsVisa(effNat(p)) && !sd ? visaNeedHtml(effNat(p), sp&&sp.expiry) : '') +
+    (sp ? '<div class="muted"><b>Pasaporte escaneado:</b> '+escapeHtml(sp.number)+' · vence '+fmtDate(sp.expiry)+' · '+escapeHtml(sp.staff)+' '+escapeHtml(sp.ts)+(sp.notes?' · '+escapeHtml(sp.notes):'')+'</div>' : '') +
+    (sd ? '<div class="muted"><b>'+escapeHtml(DOC_TYPES[sd.type])+':</b> '+escapeHtml(sd.number||'')+(sd.category?' · cat. '+escapeHtml(sd.category):'')+' · vence '+fmtDate(sd.expiry)+(sd.stayDays?' · '+escapeHtml(sd.stayDays)+' días':'')+(sd.entryDate?' · entrada '+fmtDate(sd.entryDate):'')+' · '+escapeHtml(sd.staff)+' '+escapeHtml(sd.ts)+(sd.notes?' · '+escapeHtml(sd.notes):'')+'</div>' : '') +
+    '<div class="thumbs" id="pax-photos"><span class="muted">Cargando fotos…</span></div>' +
+    '<hr class="sep"><h3 style="margin:0 0 6px;font-size:14px">Decisión manual (opcional)</h3>' +
+    '<div class="muted">Úsala si revisaste el caso y quieres dejar el estado final distinto al automático (ej. Silversea confirmó la extensión).</div>' +
+    '<div class="grid2"><div><label class="f">Estado final</label><select id="ov-level"><option value="">Automático</option><option value="ok">✅ Puede viajar</option><option value="warn">⚠️ Revisar</option><option value="fail">❌ No cumple</option></select></div>' +
+    '<div><label class="f">Motivo</label><input type="text" id="ov-note" value="'+escapeHtml(p.override?p.override.note:'')+'"></div></div>' +
+    '<div class="row" style="margin-top:10px"><button class="btn sm" onclick="saveOverride(\''+k+'\')">Guardar decisión</button><button class="btn sm sec" onclick="closeModal(\'m-pax\');openScan(\''+k+'\')">📷 Escanear documento</button>' +
+    (p.change?'<button class="btn sm sec" onclick="clearChange(\''+k+'\')">Marcar cambio como visto</button>':'') + '</div>';
+  if(p.override) document.getElementById('ov-level').value = p.override.level;
+  document.getElementById('m-pax').style.display='flex';
+  const ph = (await ref.child('photos/'+k).once('value')).val()||{};
+  const imgs = ['passport','doc'].filter(x=>ph[x]).map(x=>'<img src="'+ph[x].data+'" title="'+x+'" onclick="openZoom(this.src)">').join('');
+  document.getElementById('pax-photos').innerHTML = imgs || '<span class="muted">Sin fotos.</span>';
+}
+function openFull(src){ const w = window.open(''); w.document.write('<img src="'+src+'" style="max-width:100%">'); }
+async function saveOverride(k){
+  const lv = document.getElementById('ov-level').value, note = document.getElementById('ov-note').value.trim();
+  if(lv && !note){ alert('Escribe el motivo de la decisión manual.'); return; }
+  await ref.child('pax/'+k+'/override').set(lv ? {level:lv, note, staff:staffName, ts:nowStr()} : null);
+  closeModal('m-pax');
+}
+async function clearChange(k){ await ref.child('pax/'+k+'/change').remove(); closeModal('m-pax'); }
+
+/* ---------- FOTOS ---------- */
+function compressImage(file, maxSide, quality){
+  return new Promise((resolve, reject)=>{
+    const url = URL.createObjectURL(file); const img = new Image();
+    img.onload = ()=>{ try{
+      const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.width*scale)); c.height = Math.max(1, Math.round(img.height*scale));
+      const ctx = c.getContext('2d'); ctx.fillStyle='#FFFFFF'; ctx.fillRect(0,0,c.width,c.height); ctx.drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url); resolve(c.toDataURL('image/jpeg', quality));
+    }catch(err){ URL.revokeObjectURL(url); reject(err); } };
+    img.onerror = ()=>{ URL.revokeObjectURL(url); reject(new Error('imagen inválida')); };
+    img.src = url;
+  });
+}
+
+/* ---------- EXPORTES ---------- */
+function visaStatusText(p){
+  const d = p.scan&&p.scan.doc; if(!d) return '';
+  const parts = [];
+  if(d.type==='CHL_MULTI') parts.push('Chilean Visa - Multiple'); else if(d.type==='CHL_SINGLE') parts.push('Chilean Visa - Single');
+  else if(d.type==='US_VISA') parts.push('US '+(d.category||'')+' Visa'+(d.expiry?' - '+dmyShort(d.expiry):''));
+  else if(d.type==='CAN_VISA') parts.push('Canada Visa '+(d.category||'')+(d.expiry?' - '+dmyShort(d.expiry):''));
+  else if(d.type==='GREEN_CARD') parts.push('US Permanent Residency'+(d.expiry?' - '+dmyShort(d.expiry):''));
+  else parts.push(DOC_TYPES[d.type]);
+  if(d.stayDays) parts.push(d.stayDays+' Days');
+  if(d.entryDate) parts.push(dmyShort(d.entryDate));
+  return parts.join(' | ');
+}
+function exportExcel(){
+  const all = Object.values(paxDb);
+  const head = ['SR. NO.','SUITE','SURNAME','FIRST NAME','GENDER','TITLE','BIRTHDATE','PASSPORT NUMBER','NATIONALITY','VISA CHILE','Visa Status | Visa Stay Allowance | Chile Entry Date','RESULTADO','DETALLE','REVISÓ','HORA'];
+  const row = (p,i)=>[i+1,p.suite,p.surname+'.',p.first,p.gender,p.title,p.dob?fmtDate(p.dob):'',p.passport,p.natTxt||natName(p.nat3),
+    needsVisa(effNat(p))?'Visa Required':'Visa Free', visaStatusText(p), (p.removed?'FUERA DE LA LISTA':LV[finalLevel(p)][0]),
+    (p.result?p.result.msgs.filter(m=>m.l!=='ok').map(m=>m.t).join(' / '):'') + (p.override?' / Decisión manual: '+p.override.note:''),
+    (p.scan&&(p.scan.doc||p.scan.passport)||{}).staff||'', (p.scan&&(p.scan.doc||p.scan.passport)||{}).ts||''];
+  const missing = all.filter(p=>!p.removed && (!p.passport || !p.nat3));
+  const req = all.filter(p=>!p.removed && needsVisa(effNat(p))).sort((a,b)=>String(a.suite).localeCompare(String(b.suite)));
+  const aoa = [['MISSING PASSPORT INFORMATION'], head, ...missing.map(row), [], ['VISA VERIFICATION'], head, ...req.map(row)];
+  const ws1 = XLSX.utils.aoa_to_sheet(aoa);
+  ws1['!cols'] = [6,7,16,18,7,7,11,13,16,13,42,18,60,14,16].map(w=>({wch:w}));
+  const ws2 = XLSX.utils.aoa_to_sheet([head, ...all.filter(p=>!p.removed).sort((a,b)=>String(a.suite).localeCompare(String(b.suite))).map(row)]);
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws1, 'Visa Verification'); XLSX.utils.book_append_sheet(wb, ws2, 'Todos');
+  XLSX.writeFile(wb, voyage+'_Visa_Verification.xlsx');
+}
+async function exportZip(){
+  flash('Preparando ZIP…');
+  const ph = (await ref.child('photos').once('value')).val()||{};
+  const zip = new JSZip(); const rows=[['voyage','suite','apellido','nombre','nacionalidad','resultado','documento','archivo_pasaporte','archivo_documento']];
+  const clean = x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+  for(const [k,p] of Object.entries(paxDb)){
+    if(!needsVisa(effNat(p)) && !ph[k]) continue;
+    const base = [voyage, clean(p.suite), clean(p.surname+'-'+p.first)].filter(Boolean).join('_');
+    const files = ['',''];
+    ['passport','doc'].forEach((t,i)=>{ if(ph[k]&&ph[k][t]){ const fn = base+'_'+(t==='passport'?'PASAPORTE':'VISA')+'.jpg'; zip.file(fn, ph[k][t].data.split(',')[1], {base64:true}); files[i]=fn; } });
+    rows.push([voyage,p.suite,p.surname,p.first,natName(effNat(p)),LV[finalLevel(p)][0],visaStatusText(p),files[0]||'SIN FOTO',files[1]||'SIN FOTO']);
+  }
+  zip.file('indice.csv', '﻿'+rows.map(r=>r.map(c=>'"'+String(c||'').replace(/"/g,'""')+'"').join(',')).join('\n'));
+  const blob = await zip.generateAsync({type:'blob'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = voyage+'_fotos_visas.zip'; a.click();
+  flash('ZIP descargado.');
+}
+function showAlerts(){
+  const lines = [];
+  const act = Object.values(paxDb).filter(p=>!p.removed);
+  const byLv = l => act.filter(p=>needsVisa(effNat(p)) && finalLevel(p)===l);
+  const fmt = p => '- '+p.surname+', '+p.first+' (Suite '+(p.suite||'—')+', '+natName(effNat(p))+'): '+(p.result?p.result.msgs.filter(m=>m.l==='fail'||m.l==='warn'||m.l==='pend').map(m=>m.t).join(' '):'');
+  const fail = byLv('fail'), warn = byLv('warn'), pend = byLv('pend');
+  const ppDiff = act.filter(p=>p.result && p.result.msgs.some(m=>/distinto al del manifiesto/.test(m.t)));
+  lines.push('Voyage '+voyage+' — Visa check '+nowStr());
+  if(fail.length){ lines.push('','NO CUMPLEN ('+fail.length+'):'); fail.forEach(p=>lines.push(fmt(p))); }
+  if(ppDiff.length){ lines.push('','PASAPORTE DISTINTO AL MANIFIESTO ('+ppDiff.length+'):'); ppDiff.forEach(p=>lines.push('- '+p.surname+', '+p.first+': manifiesto '+p.passport+' / presentado '+p.scan.passport.number)); }
+  if(warn.length){ lines.push('','POR REVISAR ('+warn.length+'):'); warn.forEach(p=>lines.push(fmt(p))); }
+  if(pend.length){ lines.push('','SIN DOCUMENTO AÚN ('+pend.length+'):'); pend.forEach(p=>lines.push('- '+p.surname+', '+p.first+' (Suite '+(p.suite||'—')+', '+natName(effNat(p))+')')); }
+  if(lines.length===1) lines.push('','Sin observaciones.');
+  modalOpen = true;
+  document.getElementById('text-title').textContent = 'Avisos para Silversea';
+  document.getElementById('text-body').value = lines.join('\n');
+  document.getElementById('m-text').style.display='flex';
+}
+function copyText(){ const t=document.getElementById('text-body'); t.select(); document.execCommand('copy'); }
+
+/* exportar funciones puras para pruebas */
+if(typeof module!=='undefined') module.exports = {parseDocText, anchorLine2, parseMRZ, checkDigit, evaluate, natToA3, needsVisa, identifyDoc, findHeader, colIdx, toDateStr, normKey, paxKey};
+</script>
+</body>
+</html>
